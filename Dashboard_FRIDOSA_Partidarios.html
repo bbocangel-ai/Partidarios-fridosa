@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venta FRIDOSA · Análisis Partidarios</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   TOKENS
+   ═══════════════════════════════════════ */
+:root{
+  /* surfaces */
+  --s0:#050809;--s1:#0b1015;--s2:#111a22;--s3:#172330;--s4:#1e2d3d;
+  /* borders */
+  --b1:#1c2b39;--b2:#27384a;--b3:#34495e;
+  /* text */
+  --t0:#f4f7fa;--t1:#c8d6e5;--t2:#8395a7;--t3:#576574;
+  /* accent */
+  --green:#00d2a0;--green-d:rgba(0,210,160,.1);
+  --blue:#5f9eff;--blue-d:rgba(95,158,255,.1);
+  --amber:#ffb142;--amber-d:rgba(255,177,66,.1);
+  --red:#ff6b6b;--red-d:rgba(255,107,107,.1);
+  --purple:#a29bfe;--purple-d:rgba(162,155,254,.1);
+  --cyan:#00cec9;--cyan-d:rgba(0,206,201,.1);
+  --pink:#fd79a8;--pink-d:rgba(253,121,168,.1);
+  /* Partidario colors */
+  --c-me:#00d2a0;--c-me-d:rgba(0,210,160,.12);
+  --c-mb:#5f9eff;--c-mb-d:rgba(95,158,255,.12);
+  --c-bb:#ffb142;--c-bb-d:rgba(255,177,66,.12);
+  --c-db:#a29bfe;--c-db-d:rgba(162,155,254,.12);
+  --c-fb:#00cec9;--c-fb-d:rgba(0,206,201,.12);
+  --c-pr:#576574;--c-pr-d:rgba(87,101,116,.12);
+  /* shape */
+  --r:16px;--rs:10px;--rr:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--s0);color:var(--t0);min-height:100vh;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px}
+
+/* ═══ HEADER ═══ */
+.hdr{position:sticky;top:0;z-index:100;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);background:rgba(5,8,9,.78);border-bottom:1px solid var(--b1)}
+.hdr-inner{max-width:1440px;margin:0 auto;padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.hdr-brand{display:flex;align-items:center;gap:.75rem}
+.hdr-logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--green),#006d52);display:grid;place-items:center;font-family:'JetBrains Mono';font-weight:800;font-size:.75rem;color:#fff;letter-spacing:1px}
+.hdr h1{font-size:.95rem;font-weight:600;letter-spacing:-.01em}.hdr h1 span{color:var(--t2);font-weight:400}
+.hdr-meta{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.pill{font-family:'JetBrains Mono';font-size:.6rem;letter-spacing:.5px;padding:.3rem .6rem;border-radius:20px;border:1px solid var(--b2);color:var(--t2);white-space:nowrap}
+.pill-g{border-color:rgba(0,210,160,.25);color:var(--green);background:var(--green-d)}
+
+/* ═══ LAYOUT ═══ */
+.page{max-width:1440px;margin:0 auto;padding:1.5rem 2rem 4rem}
+.sec{margin-bottom:2.5rem}
+.sec-h{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem}
+.sec-h::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--b2),transparent)}
+.sec-tag{font-family:'JetBrains Mono';font-size:.55rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+
+/* ═══ GRID ═══ */
+.g{display:grid;gap:.75rem}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.g6{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+
+/* ═══ KPI ═══ */
+.k{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:1.1rem 1.2rem;position:relative;overflow:hidden;transition:border-color .25s,transform .15s}
+.k:hover{border-color:var(--b3);transform:translateY(-1px)}
+.k::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:var(--r) var(--r) 0 0;opacity:.8}
+.k-lbl{font-family:'JetBrains Mono';font-size:.55rem;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:.45rem}
+.k-val{font-size:1.55rem;font-weight:700;line-height:1.15;letter-spacing:-.02em}
+.k-sub{font-size:.7rem;color:var(--t2);margin-top:.2rem;line-height:1.3}
+
+/* ═══ SPLIT PANEL ═══ */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.panel{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:1.4rem 1.5rem;position:relative;overflow:hidden}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.panel-faena::before{background:linear-gradient(90deg,var(--red),var(--amber))}
+.panel-conf::before{background:linear-gradient(90deg,var(--blue),var(--green))}
+.panel h3{font-size:.75rem;font-weight:600;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem}
+.panel h3 .dot{width:8px;height:8px;border-radius:50%}
+.panel-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem}
+.panel-item{padding:.45rem 0}
+.panel-item-lbl{font-size:.6rem;color:var(--t3);font-family:'JetBrains Mono';letter-spacing:1px;text-transform:uppercase;margin-bottom:.15rem}
+.panel-item-val{font-family:'JetBrains Mono';font-size:.85rem;font-weight:600}
+
+/* ═══ PARTIDARIO CARDS ═══ */
+.pc{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.pc:hover{border-color:var(--b3);box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.pc-head{padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--b1)}
+.pc-name{font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:.5rem}
+.pc-name .ini{font-family:'JetBrains Mono';font-size:.6rem;font-weight:700;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;letter-spacing:.5px}
+.pc-total{font-family:'JetBrains Mono';font-size:.8rem;font-weight:600}
+.pc-body{padding:1rem 1.25rem}
+.pc-chip-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin:.6rem 0}
+.pc-chip-bar .con{border-radius:4px;transition:width .6s ease}
+.pc-chip-bar .sin{background:var(--red);opacity:.4;border-radius:4px}
+.pc-chip-nums{display:flex;justify-content:space-between;font-size:.65rem;color:var(--t3);font-family:'JetBrains Mono';margin-bottom:.6rem}
+.pc-rows{display:grid;gap:0}
+.pc-row{display:flex;justify-content:space-between;align-items:center;padding:.4rem 0;border-bottom:1px solid rgba(28,43,57,.6)}
+.pc-row:last-child{border-bottom:none}
+.pc-row-l{font-size:.75rem;color:var(--t2)}
+.pc-row-v{font-family:'JetBrains Mono';font-size:.75rem;font-weight:600}
+.pc-origen{margin-top:.5rem;padding:.55rem .75rem;background:var(--s3);border-radius:var(--rr);border:1px solid var(--b1)}
+.pc-origen-title{font-size:.55rem;font-family:'JetBrains Mono';letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);margin-bottom:.35rem}
+.pc-origen-item{display:flex;justify-content:space-between;padding:.2rem 0;font-size:.7rem;color:var(--t1)}
+.pc-origen-item span:last-child{font-family:'JetBrains Mono';font-weight:600}
+
+/* ═══ CHARTS ═══ */
+.ch{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:1.25rem 1.4rem}
+.ch.full{grid-column:1/-1}
+.ch-t{font-family:'JetBrains Mono';font-size:.55rem;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:1rem}
+.ch-wrap{position:relative}
+
+/* ═══ TABLE ═══ */
+.tw{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden}
+.tw-h{padding:1rem 1.4rem;border-bottom:1px solid var(--b1);display:flex;justify-content:space-between;align-items:center}
+.tw-h-t{font-family:'JetBrains Mono';font-size:.55rem;letter-spacing:2px;text-transform:uppercase;color:var(--t3)}
+.tw-cnt{font-family:'JetBrains Mono';font-size:.6rem;color:var(--t3)}
+.tw-s{overflow-x:auto;max-height:520px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:.78rem}
+thead th{text-align:left;padding:.6rem 1rem;font-family:'JetBrains Mono';font-size:.55rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--t3);font-weight:600;border-bottom:1px solid var(--b2);position:sticky;top:0;background:var(--s2);z-index:2}
+tbody td{padding:.5rem 1rem;border-bottom:1px solid rgba(28,43,57,.35);color:var(--t1);transition:background .15s}
+tbody tr:hover td{background:var(--s3)}
+.n{font-family:'JetBrains Mono';text-align:right}
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.15rem .5rem;border-radius:5px;font-size:.65rem;font-weight:600}
+.badge .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* ═══ FOOTER ═══ */
+.foot{text-align:center;padding:2rem;color:var(--t3);font-size:.65rem;border-top:1px solid var(--b1)}
+.foot a{color:var(--green);text-decoration:none}
+
+@media(max-width:900px){
+  .page{padding:1rem}
+  .split{grid-template-columns:1fr}
+  .g2,.g3,.g5{grid-template-columns:1fr 1fr}
+  .g6{grid-template-columns:1fr 1fr 1fr}
+  .hdr-inner{flex-direction:column;align-items:flex-start;gap:.5rem}
+  .hdr-meta{gap:.35rem}
+}
+@media(max-width:600px){
+  .g5,.g6{grid-template-columns:1fr 1fr}
+  .panel-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-brand">
+      <div class="hdr-logo">LF</div>
+      <h1>Venta FRIDOSA <span>· Partidarios</span></h1>
+    </div>
+    <div class="hdr-meta">
+      <span class="pill pill-g">01 ABR 2026</span>
+      <span class="pill">297 CABEZAS</span>
+      <span class="pill">22,5 BS/KG</span>
+      <span class="pill">BS 2.553.214</span>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- ══════ RESUMEN GENERAL ══════ -->
+  <section class="sec">
+    <div class="sec-h"><span class="sec-tag">Resumen General</span></div>
+    <div class="g g6" id="kpi-top"></div>
+  </section>
+
+  <!-- ══════ FAENA vs CONFINAMIENTO ══════ -->
+  <section class="sec">
+    <div class="sec-h"><span class="sec-tag">Faena vs Confinamiento</span></div>
+    <div class="split">
+      <div class="panel panel-faena">
+        <h3><span class="dot" style="background:var(--red)"></span>Faena — Sin chip · 97 cabezas</h3>
+        <div class="panel-grid">
+          <div class="panel-item"><div class="panel-item-lbl">Peso prom</div><div class="panel-item-val" style="color:var(--t0)">416,6 kg</div></div>
+          <div class="panel-item"><div class="panel-item-lbl">Desbaste</div><div class="panel-item-val">395,8 kg</div></div>
+          <div class="panel-item"><div class="panel-item-lbl">GDP</div><div class="panel-item-val" style="color:var(--green)">0,56</div></div>
+          <div class="panel-item"><div class="panel-item-lbl">Total kg</div><div class="panel-item-val">38.389,7</div></div>
+          <div class="panel-item"><div class="panel-item-lbl">Bs/Animal</div><div class="panel-item-val">8.904,8</div></div>
+          <div class="panel-item"><div class="panel-item-lbl">Total Bs</div><div class="panel-item-val" style="color:var(--amber)">863.788</div></div>
+        </div>
+      </div>
+      <div class="panel panel-conf">
+        <h3><span class="dot" style="background:var(--blue)"></span>Confinamiento — Con chip · 200 cabezas</h3>
+        <div class="panel-grid">
+          <div class="panel-item"><div class="panel-item-lbl">Peso prom</div><div class="panel-item-val" style="color:var(--t0)">395,2 kg</div></div>
+          <div class="panel-item"><div class="panel-item-lbl">Desbaste</div><div class="panel-item-val">375,5 kg</div></div>
+          <div class="panel-item"><div class="panel-item-lbl">GDP</div><div class="panel-item-val" style="color:var(--green)">0,40</div></div>
+          <div class="panel-item"><div class="panel-item-lbl">Total kg</div><div class="panel-item-val">79.037</div></div>
+          <div class="panel-item"><div class="panel-item-lbl">Bs/Kg</div><div class="panel-item-val">22,5</div></div>
+          <div class="panel-item"><div class="panel-item-lbl">Subtotal Bs</div><div class="panel-item-val" style="color:var(--amber)">1.689.425</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ PARTIDARIOS ══════ -->
+  <section class="sec">
+    <div class="sec-h"><span class="sec-tag">Desglose por Partidario</span></div>
+    <div class="g g2" id="part-cards"></div>
+  </section>
+
+  <!-- ══════ ORIGEN / PROVEEDORES ══════ -->
+  <section class="sec">
+    <div class="sec-h"><span class="sec-tag">Análisis de Origen — Solo Partidarios</span></div>
+    <div class="g g2" id="charts-origen">
+      <div class="ch"><div class="ch-t">Cabezas por proveedor de origen</div><div class="ch-wrap" style="height:300px"><canvas id="ch-orig-bar"></canvas></div></div>
+      <div class="ch"><div class="ch-t">GDP promedio por proveedor de origen</div><div class="ch-wrap" style="height:300px"><canvas id="ch-orig-gdp"></canvas></div></div>
+      <div class="ch full"><div class="ch-t">Distribución de origen por partidario</div><div class="ch-wrap" style="height:320px"><canvas id="ch-orig-stacked"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- ══════ COMPARATIVOS ══════ -->
+  <section class="sec">
+    <div class="sec-h"><span class="sec-tag">Comparativo entre Partidarios</span></div>
+    <div class="g g2">
+      <div class="ch"><div class="ch-t">Cabezas — con chip vs sin chip</div><div class="ch-wrap" style="height:280px"><canvas id="ch-chip"></canvas></div></div>
+      <div class="ch"><div class="ch-t">Distribución de la venta</div><div class="ch-wrap" style="height:280px"><canvas id="ch-dist"></canvas></div></div>
+      <div class="ch"><div class="ch-t">GDP promedio (con chip)</div><div class="ch-wrap" style="height:280px"><canvas id="ch-gdp"></canvas></div></div>
+      <div class="ch"><div class="ch-t">Ingreso neto (Bs)</div><div class="ch-wrap" style="height:280px"><canvas id="ch-bs"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- ══════ EVOLUCIÓN DE PESO ══════ -->
+  <section class="sec">
+    <div class="sec-h"><span class="sec-tag">Evolución de Peso — Partidarios vs Propios</span></div>
+    <div class="g g2">
+      <div class="ch full"><div class="ch-t">Curva de peso promedio por fecha de pesaje</div><div class="ch-wrap" style="height:340px"><canvas id="ch-evol"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- ══════ TABLA DETALLE ══════ -->
+  <section class="sec">
+    <div class="sec-h"><span class="sec-tag">Detalle Animal por Animal — 200 con chip</span></div>
+    <div class="tw">
+      <div class="tw-h"><span class="tw-h-t">Ranking por GDP</span><span class="tw-cnt" id="tbl-cnt"></span></div>
+      <div class="tw-s">
+        <table>
+          <thead><tr>
+            <th>Chip</th><th>Partidario</th><th>Origen</th><th>Sexo</th>
+            <th class="n">Ingreso</th><th class="n">Venta</th><th class="n">Desbaste</th>
+            <th class="n">Ganancia</th><th class="n">Días</th><th class="n">GDP</th>
+            <th class="n">Bs Neto</th>
+          </tr></thead>
+          <tbody id="tbl-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  La Flauta · Venta FRIDOSA 01/04/2026 · Análisis por Partidarios<br>
+  Datos procesados localmente — ningún dato se envía a servidores externos
+</footer>
+
+<script>
+// ════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════
+const D = [{"a": "(A)001050303303", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 183.0, "pv": 379.0, "pd": 360.1, "g": 196.0, "d": 403, "gdp": 0.486, "bb": 8527.5, "bn": 8102.25, "np": 8, "h": [["2025-02-22", 183.0], ["2025-03-29", 212.0], ["2025-04-22", 240.0], ["2025-08-15", 267.0], ["2025-10-11", 276.0], ["2025-11-24", 314.0], ["2026-01-26", 355.0], ["2026-04-01", 379.0]]}, {"a": "(A)068000070349", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 295.0, "pv": 397.0, "pd": 377.1, "g": 102.0, "d": 229, "gdp": 0.445, "bb": 8932.5, "bn": 8484.75, "np": 5, "h": [["2025-08-15", 295.0], ["2025-10-11", 307.0], ["2025-11-24", 337.0], ["2026-01-26", 358.0], ["2026-04-01", 397.0]]}, {"a": "(A)000460029512", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 225.0, "pv": 396.0, "pd": 376.2, "g": 171.0, "d": 362, "gdp": 0.472, "bb": 8910.0, "bn": 8464.5, "np": 6, "h": [["2025-04-04", 225.0], ["2025-04-22", 267.0], ["2025-08-15", 286.0], ["2025-11-21", 308.0], ["2026-01-26", 366.0], ["2026-04-01", 396.0]]}, {"a": "(A)001050302816", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 189.0, "pv": 400.0, "pd": 380.0, "g": 211.0, "d": 403, "gdp": 0.524, "bb": 9000.0, "bn": 8550.0, "np": 7, "h": [["2025-02-22", 189.0], ["2025-03-29", 231.0], ["2025-04-22", 250.0], ["2025-08-15", 290.0], ["2025-11-21", 327.0], ["2026-01-26", 379.0], ["2026-04-01", 400.0]]}, {"a": "(A)068000070382", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 316.0, "pv": 427.0, "pd": 405.6, "g": 111.0, "d": 229, "gdp": 0.485, "bb": 9607.5, "bn": 9126.0, "np": 4, "h": [["2025-08-15", 316.0], ["2025-11-21", 341.0], ["2026-01-26", 398.0], ["2026-04-01", 427.0]]}, {"a": "(A)000415783820", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 234.0, "pv": 433.0, "pd": 411.3, "g": 199.0, "d": 362, "gdp": 0.55, "bb": 9742.5, "bn": 9254.25, "np": 7, "h": [["2025-04-04", 234.0], ["2025-04-22", 266.0], ["2025-08-15", 302.0], ["2025-10-11", 313.0], ["2025-11-24", 348.0], ["2026-01-26", 387.0], ["2026-04-01", 433.0]]}, {"a": "(A)068000070344", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 281.0, "pv": 379.0, "pd": 360.1, "g": 98.0, "d": 229, "gdp": 0.428, "bb": 8527.5, "bn": 8102.25, "np": 5, "h": [["2025-08-15", 281.0], ["2025-10-11", 298.0], ["2025-11-24", 331.0], ["2026-01-26", 354.0], ["2026-04-01", 379.0]]}, {"a": "(A)001060600079", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 301.0, "pv": 422.0, "pd": 400.9, "g": 121.0, "d": 286, "gdp": 0.423, "bb": 9495.0, "bn": 9020.25, "np": 6, "h": [["2025-06-19", 301.0], ["2025-08-15", 343.0], ["2025-10-11", 331.0], ["2025-11-24", 358.0], ["2026-01-26", 390.0], ["2026-04-01", 422.0]]}, {"a": "(A)001060600067", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 248.0, "pv": 426.0, "pd": 404.7, "g": 178.0, "d": 286, "gdp": 0.622, "bb": 9585.0, "bn": 9105.75, "np": 5, "h": [["2025-06-19", 248.0], ["2025-08-15", 298.0], ["2025-11-21", 336.0], ["2026-01-26", 386.0], ["2026-04-01", 426.0]]}, {"a": "(A)001050303208", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 169.5, "pv": 392.0, "pd": 372.4, "g": 222.5, "d": 404, "gdp": 0.551, "bb": 8820.0, "bn": 8379.0, "np": 8, "h": [["2025-02-21", 169.5], ["2025-03-29", 214.0], ["2025-04-22", 243.0], ["2025-08-15", 284.0], ["2025-10-11", 291.0], ["2025-11-24", 324.0], ["2026-01-26", 362.0], ["2026-04-01", 392.0]]}, {"a": "(A)068000093267", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "", "pi": 362.0, "pv": 426.0, "pd": 404.7, "g": 64.0, "d": 128, "gdp": 0.5, "bb": 9585.0, "bn": 9105.75, "np": 3, "h": [["2025-11-24", 362.0], ["2026-01-26", 385.0], ["2026-04-01", 426.0]]}, {"a": "(A)001060600098", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 269.0, "pv": 374.0, "pd": 355.3, "g": 105.0, "d": 286, "gdp": 0.367, "bb": 8415.0, "bn": 7994.25, "np": 6, "h": [["2025-06-19", 269.0], ["2025-08-15", 312.0], ["2025-10-11", 298.0], ["2025-11-24", 332.0], ["2026-01-26", 374.0], ["2026-04-01", 374.0]]}, {"a": "(A)001060600088", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 275.0, "pv": 429.0, "pd": 407.5, "g": 154.0, "d": 286, "gdp": 0.538, "bb": 9652.5, "bn": 9168.75, "np": 5, "h": [["2025-06-19", 275.0], ["2025-08-15", 313.0], ["2025-11-21", 333.0], ["2026-01-26", 391.0], ["2026-04-01", 429.0]]}, {"a": "(A)001050303262", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 175.5, "pv": 395.0, "pd": 375.2, "g": 219.5, "d": 403, "gdp": 0.545, "bb": 8887.5, "bn": 8442.0, "np": 8, "h": [["2025-02-22", 175.5], ["2025-03-29", 212.0], ["2025-04-22", 223.0], ["2025-08-15", 287.0], ["2025-10-11", 294.0], ["2025-11-24", 332.0], ["2026-01-26", 376.0], ["2026-04-01", 395.0]]}, {"a": "(A)001050303209", "p": "BRUNO BOCANGEL", "rc": "BB MAR VAQ 27", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 161.0, "pv": 394.0, "pd": 374.3, "g": 233.0, "d": 403, "gdp": 0.578, "bb": 8865.0, "bn": 8421.75, "np": 8, "h": [["2025-02-22", 161.0], ["2025-03-29", 212.0], ["2025-04-22", 230.0], ["2025-08-15", 270.0], ["2025-10-11", 267.0], ["2025-11-24", 325.0], ["2026-01-26", 360.0], ["2026-04-01", 394.0]]}, {"a": "(A)000449952168", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 187.0, "pv": 376.0, "pd": 357.2, "g": 189.0, "d": 404, "gdp": 0.468, "bb": 8460.0, "bn": 8037.0, "np": 8, "h": [["2025-02-21", 187.0], ["2025-03-29", 219.0], ["2025-04-22", 245.0], ["2025-08-15", 283.0], ["2025-10-11", 280.0], ["2025-11-24", 333.0], ["2026-01-26", 358.0], ["2026-04-01", 376.0]]}, {"a": "(A)001050303526", "p": "FABIO BOCANGEL", "rc": "FB MAR VAQ 6", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 241.0, "pv": 439.0, "pd": 417.0, "g": 198.0, "d": 368, "gdp": 0.538, "bb": 9877.5, "bn": 9382.5, "np": 6, "h": [["2025-03-29", 241.0], ["2025-04-22", 260.0], ["2025-08-15", 322.0], ["2025-11-21", 344.0], ["2026-01-26", 401.0], ["2026-04-01", 439.0]]}, {"a": "(A)000440214171", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 214.0, "pv": 358.0, "pd": 340.1, "g": 144.0, "d": 362, "gdp": 0.398, "bb": 8055.0, "bn": 7652.25, "np": 7, "h": [["2025-04-04", 214.0], ["2025-04-22", 238.0], ["2025-08-15", 259.0], ["2025-10-11", 257.0], ["2025-11-24", 312.0], ["2026-01-26", 340.0], ["2026-04-01", 358.0]]}, {"a": "(A)001050303137", "p": "FABIO BOCANGEL", "rc": "FB MAR VAQ 6", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 155.0, "pv": 385.0, "pd": 365.8, "g": 230.0, "d": 404, "gdp": 0.569, "bb": 8662.5, "bn": 8230.5, "np": 8, "h": [["2025-02-21", 155.0], ["2025-03-29", 193.5], ["2025-04-22", 209.0], ["2025-08-15", 265.0], ["2025-10-11", 272.0], ["2025-11-24", 316.0], ["2026-01-26", 357.0], ["2026-04-01", 385.0]]}, {"a": "(A)001050303134", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 167.0, "pv": 399.0, "pd": 379.0, "g": 232.0, "d": 404, "gdp": 0.574, "bb": 8977.5, "bn": 8527.5, "np": 7, "h": [["2025-02-21", 167.0], ["2025-03-29", 198.5], ["2025-04-22", 214.0], ["2025-08-15", 264.0], ["2025-11-24", 317.0], ["2026-01-26", 363.0], ["2026-04-01", 399.0]]}, {"a": "(A)001060600048", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 242.0, "pv": 378.0, "pd": 359.1, "g": 136.0, "d": 286, "gdp": 0.476, "bb": 8505.0, "bn": 8079.75, "np": 6, "h": [["2025-06-19", 242.0], ["2025-08-15", 275.0], ["2025-10-11", 281.0], ["2025-11-24", 303.0], ["2026-01-26", 330.0], ["2026-04-01", 378.0]]}, {"a": "(A)001050302900", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 182.5, "pv": 387.0, "pd": 367.6, "g": 204.5, "d": 403, "gdp": 0.507, "bb": 8707.5, "bn": 8271.0, "np": 7, "h": [["2025-02-22", 182.5], ["2025-03-29", 226.0], ["2025-04-22", 246.0], ["2025-08-15", 288.0], ["2025-11-21", 316.0], ["2026-01-26", 350.0], ["2026-04-01", 387.0]]}, {"a": "(A)000454062150", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 208.0, "pv": 386.0, "pd": 366.7, "g": 178.0, "d": 403, "gdp": 0.442, "bb": 8685.0, "bn": 8250.75, "np": 8, "h": [["2025-02-22", 208.0], ["2025-03-29", 241.0], ["2025-04-22", 253.0], ["2025-08-15", 307.0], ["2025-10-11", 314.0], ["2025-11-24", 334.0], ["2026-01-26", 361.0], ["2026-04-01", 386.0]]}, {"a": "(A)001060600064", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 290.0, "pv": 412.0, "pd": 391.4, "g": 122.0, "d": 286, "gdp": 0.427, "bb": 9270.0, "bn": 8806.5, "np": 5, "h": [["2025-06-19", 290.0], ["2025-08-15", 311.0], ["2025-11-21", 332.0], ["2026-01-26", 389.0], ["2026-04-01", 412.0]]}, {"a": "(A)001050303212", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 189.5, "pv": 406.0, "pd": 385.7, "g": 216.5, "d": 403, "gdp": 0.537, "bb": 9135.0, "bn": 8678.25, "np": 7, "h": [["2025-02-22", 189.5], ["2025-03-29", 213.0], ["2025-04-22", 240.0], ["2025-08-15", 283.0], ["2025-11-21", 319.0], ["2026-01-26", 362.0], ["2026-04-01", 406.0]]}, {"a": "(A)000454059409", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 180.5, "pv": 405.0, "pd": 384.8, "g": 224.5, "d": 403, "gdp": 0.557, "bb": 9112.5, "bn": 8658.0, "np": 8, "h": [["2025-02-22", 180.5], ["2025-03-29", 231.0], ["2025-04-22", 249.0], ["2025-08-15", 286.0], ["2025-10-11", 272.0], ["2025-11-24", 322.0], ["2026-01-26", 367.0], ["2026-04-01", 405.0]]}, {"a": "(A)000454062089", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 171.0, "pv": 370.0, "pd": 351.5, "g": 199.0, "d": 403, "gdp": 0.494, "bb": 8325.0, "bn": 7908.75, "np": 7, "h": [["2025-02-22", 171.0], ["2025-04-22", 236.0], ["2025-08-15", 283.0], ["2025-10-11", 276.0], ["2025-11-24", 324.0], ["2026-01-26", 342.0], ["2026-04-01", 370.0]]}, {"a": "(A)001050303277", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 169.0, "pv": 384.0, "pd": 364.8, "g": 215.0, "d": 404, "gdp": 0.532, "bb": 8640.0, "bn": 8208.0, "np": 7, "h": [["2025-02-21", 169.0], ["2025-03-29", 203.0], ["2025-04-22", 211.0], ["2025-08-15", 276.0], ["2025-11-21", 303.0], ["2026-01-26", 346.0], ["2026-04-01", 384.0]]}, {"a": "(A)068000070112", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 273.0, "pv": 403.0, "pd": 382.8, "g": 130.0, "d": 229, "gdp": 0.568, "bb": 9067.5, "bn": 8613.0, "np": 4, "h": [["2025-08-15", 273.0], ["2025-11-21", 312.0], ["2026-01-26", 357.0], ["2026-04-01", 403.0]]}, {"a": "(A)000446473861", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 279.0, "pv": 451.0, "pd": 428.4, "g": 172.0, "d": 362, "gdp": 0.475, "bb": 10147.5, "bn": 9639.0, "np": 6, "h": [["2025-04-04", 279.0], ["2025-04-22", 310.0], ["2025-08-15", 333.0], ["2025-11-21", 356.0], ["2026-01-26", 399.0], ["2026-04-01", 451.0]]}, {"a": "(A)001060600096", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 304.0, "pv": 412.0, "pd": 391.4, "g": 108.0, "d": 286, "gdp": 0.378, "bb": 9270.0, "bn": 8806.5, "np": 5, "h": [["2025-06-19", 304.0], ["2025-08-15", 331.0], ["2025-11-21", 338.0], ["2026-01-26", 379.0], ["2026-04-01", 412.0]]}, {"a": "(A)068000070341", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 289.0, "pv": 398.0, "pd": 378.1, "g": 109.0, "d": 229, "gdp": 0.476, "bb": 8955.0, "bn": 8507.25, "np": 4, "h": [["2025-08-15", 289.0], ["2025-11-21", 313.0], ["2026-01-26", 358.0], ["2026-04-01", 398.0]]}, {"a": "(A)068000070111", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 294.0, "pv": 409.0, "pd": 388.5, "g": 115.0, "d": 229, "gdp": 0.502, "bb": 9202.5, "bn": 8741.25, "np": 4, "h": [["2025-08-15", 294.0], ["2025-11-21", 318.0], ["2026-01-26", 366.0], ["2026-04-01", 409.0]]}, {"a": "(A)000454079350", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 167.0, "pv": 403.0, "pd": 382.8, "g": 236.0, "d": 404, "gdp": 0.584, "bb": 9067.5, "bn": 8613.0, "np": 6, "h": [["2025-02-21", 167.0], ["2025-04-22", 237.0], ["2025-08-15", 264.0], ["2025-11-21", 306.0], ["2026-01-26", 360.0], ["2026-04-01", 403.0]]}, {"a": "(A)001060600054", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 260.0, "pv": 371.0, "pd": 352.4, "g": 111.0, "d": 286, "gdp": 0.388, "bb": 8347.5, "bn": 7929.0, "np": 6, "h": [["2025-06-19", 260.0], ["2025-08-15", 282.0], ["2025-10-11", 298.0], ["2025-11-24", 317.0], ["2026-01-26", 358.0], ["2026-04-01", 371.0]]}, {"a": "(A)001060600025", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 269.0, "pv": 421.0, "pd": 399.9, "g": 152.0, "d": 286, "gdp": 0.531, "bb": 9472.5, "bn": 8997.75, "np": 6, "h": [["2025-06-19", 269.0], ["2025-08-15", 314.0], ["2025-10-11", 312.0], ["2025-11-24", 361.0], ["2026-01-26", 376.0], ["2026-04-01", 421.0]]}, {"a": "(A)001050302715", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 168.0, "pv": 381.0, "pd": 361.9, "g": 213.0, "d": 403, "gdp": 0.529, "bb": 8572.5, "bn": 8142.75, "np": 8, "h": [["2025-02-22", 168.0], ["2025-03-29", 213.0], ["2025-04-22", 241.0], ["2025-08-15", 279.0], ["2025-10-11", 275.0], ["2025-11-24", 317.0], ["2026-01-26", 347.0], ["2026-04-01", 381.0]]}, {"a": "(A)001050303553", "p": "BRUNO BOCANGEL", "rc": "BB MAR VAQ 27", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 180.0, "pv": 401.0, "pd": 380.9, "g": 221.0, "d": 404, "gdp": 0.547, "bb": 9022.5, "bn": 8570.25, "np": 8, "h": [["2025-02-21", 180.0], ["2025-03-29", 228.0], ["2025-04-22", 246.0], ["2025-08-15", 297.0], ["2025-10-11", 307.0], ["2025-11-24", 341.0], ["2026-01-26", 379.0], ["2026-04-01", 401.0]]}, {"a": "(A)000454076271", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 173.5, "pv": 387.0, "pd": 367.6, "g": 213.5, "d": 404, "gdp": 0.528, "bb": 8707.5, "bn": 8271.0, "np": 7, "h": [["2025-02-21", 173.5], ["2025-03-29", 232.0], ["2025-04-22", 249.0], ["2025-08-15", 283.0], ["2025-11-21", 302.0], ["2026-01-26", 352.0], ["2026-04-01", 387.0]]}, {"a": "(A)001050303583", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 191.0, "pv": 398.0, "pd": 378.1, "g": 207.0, "d": 404, "gdp": 0.512, "bb": 8955.0, "bn": 8507.25, "np": 8, "h": [["2025-02-21", 191.0], ["2025-03-29", 236.0], ["2025-04-22", 257.0], ["2025-08-15", 298.0], ["2025-10-11", 309.0], ["2025-11-24", 333.0], ["2026-01-26", 354.0], ["2026-04-01", 398.0]]}, {"a": "(A)001050302989", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 171.5, "pv": 415.0, "pd": 394.2, "g": 243.5, "d": 404, "gdp": 0.603, "bb": 9337.5, "bn": 8869.5, "np": 7, "h": [["2025-02-21", 171.5], ["2025-03-29", 208.0], ["2025-04-22", 241.0], ["2025-08-15", 281.0], ["2025-11-21", 306.0], ["2026-01-26", 364.0], ["2026-04-01", 415.0]]}, {"a": "(A)000454062053", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 180.0, "pv": 413.0, "pd": 392.3, "g": 233.0, "d": 404, "gdp": 0.577, "bb": 9292.5, "bn": 8826.75, "np": 8, "h": [["2025-02-21", 180.0], ["2025-03-29", 213.0], ["2025-04-22", 238.0], ["2025-08-15", 281.0], ["2025-10-11", 279.0], ["2025-11-24", 324.0], ["2026-01-26", 366.0], ["2026-04-01", 413.0]]}, {"a": "(A)000448000012", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 239.0, "pv": 396.0, "pd": 376.2, "g": 157.0, "d": 362, "gdp": 0.434, "bb": 8910.0, "bn": 8464.5, "np": 7, "h": [["2025-04-04", 239.0], ["2025-04-22", 263.0], ["2025-08-15", 307.0], ["2025-10-11", 327.0], ["2025-11-24", 335.0], ["2026-01-26", 359.0], ["2026-04-01", 396.0]]}, {"a": "(A)001060600105", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 256.0, "pv": 391.0, "pd": 371.4, "g": 135.0, "d": 286, "gdp": 0.472, "bb": 8797.5, "bn": 8356.5, "np": 6, "h": [["2025-06-19", 256.0], ["2025-08-15", 297.0], ["2025-10-11", 300.0], ["2025-11-24", 331.0], ["2026-01-26", 370.0], ["2026-04-01", 391.0]]}, {"a": "(A)001050303584", "p": "BRUNO BOCANGEL", "rc": "BB MAR VAQ 27", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 198.0, "pv": 401.0, "pd": 380.9, "g": 203.0, "d": 404, "gdp": 0.502, "bb": 9022.5, "bn": 8570.25, "np": 7, "h": [["2025-02-21", 198.0], ["2025-03-29", 233.0], ["2025-04-22", 252.0], ["2025-08-15", 286.0], ["2025-11-21", 311.0], ["2026-01-26", 357.0], ["2026-04-01", 401.0]]}, {"a": "(A)001050303136", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 148.5, "pv": 388.0, "pd": 368.6, "g": 239.5, "d": 403, "gdp": 0.594, "bb": 8730.0, "bn": 8293.5, "np": 8, "h": [["2025-02-22", 148.5], ["2025-03-29", 200.0], ["2025-04-22", 233.0], ["2025-08-15", 267.0], ["2025-10-11", 277.0], ["2025-11-24", 316.0], ["2026-01-26", 356.0], ["2026-04-01", 388.0]]}, {"a": "(A)001060600063", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 230.0, "pv": 361.0, "pd": 342.9, "g": 131.0, "d": 286, "gdp": 0.458, "bb": 8122.5, "bn": 7715.25, "np": 6, "h": [["2025-06-19", 230.0], ["2025-08-15", 265.0], ["2025-10-11", 283.0], ["2025-11-24", 304.0], ["2026-01-26", 338.0], ["2026-04-01", 361.0]]}, {"a": "(A)001050303264", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 184.0, "pv": 374.0, "pd": 355.3, "g": 190.0, "d": 403, "gdp": 0.471, "bb": 8415.0, "bn": 7994.25, "np": 8, "h": [["2025-02-22", 184.0], ["2025-03-29", 221.0], ["2025-04-22", 242.0], ["2025-08-15", 281.0], ["2025-10-11", 268.0], ["2025-11-24", 312.0], ["2026-01-26", 346.0], ["2026-04-01", 374.0]]}, {"a": "(A)00000021320", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 243.0, "pv": 399.0, "pd": 379.0, "g": 156.0, "d": 362, "gdp": 0.431, "bb": 8977.5, "bn": 8527.5, "np": 7, "h": [["2025-04-04", 243.0], ["2025-04-22", 284.0], ["2025-08-15", 303.0], ["2025-10-11", 304.0], ["2025-11-24", 343.0], ["2026-01-26", 369.0], ["2026-04-01", 399.0]]}, {"a": "(A)000454062204", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 176.0, "pv": 384.0, "pd": 364.8, "g": 208.0, "d": 404, "gdp": 0.515, "bb": 8640.0, "bn": 8208.0, "np": 8, "h": [["2025-02-21", 176.0], ["2025-03-29", 222.0], ["2025-04-22", 255.0], ["2025-08-15", 288.0], ["2025-10-11", 306.0], ["2025-11-24", 338.0], ["2026-01-26", 371.0], ["2026-04-01", 384.0]]}, {"a": "(A)001050303189", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 159.0, "pv": 420.0, "pd": 399.0, "g": 261.0, "d": 404, "gdp": 0.646, "bb": 9450.0, "bn": 8977.5, "np": 8, "h": [["2025-02-21", 159.0], ["2025-03-29", 226.0], ["2025-04-22", 239.0], ["2025-08-15", 291.0], ["2025-10-11", 287.0], ["2025-11-24", 347.0], ["2026-01-26", 371.0], ["2026-04-01", 420.0]]}, {"a": "(A)000454079362", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 182.5, "pv": 397.0, "pd": 377.1, "g": 214.5, "d": 404, "gdp": 0.531, "bb": 8932.5, "bn": 8484.75, "np": 8, "h": [["2025-02-21", 182.5], ["2025-03-29", 219.0], ["2025-04-22", 240.0], ["2025-08-15", 290.0], ["2025-10-11", 300.0], ["2025-11-24", 338.0], ["2026-01-26", 366.0], ["2026-04-01", 397.0]]}, {"a": "(A)001050302758", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 154.0, "pv": 394.0, "pd": 374.3, "g": 240.0, "d": 404, "gdp": 0.594, "bb": 8865.0, "bn": 8421.75, "np": 8, "h": [["2025-02-21", 154.0], ["2025-03-29", 197.5], ["2025-04-22", 211.0], ["2025-08-15", 273.0], ["2025-10-11", 277.0], ["2025-11-24", 320.0], ["2026-01-26", 360.0], ["2026-04-01", 394.0]]}, {"a": "(A)001050303126", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 171.0, "pv": 370.0, "pd": 351.5, "g": 199.0, "d": 403, "gdp": 0.494, "bb": 8325.0, "bn": 7908.75, "np": 8, "h": [["2025-02-22", 171.0], ["2025-03-29", 209.0], ["2025-04-22", 223.0], ["2025-08-15", 265.0], ["2025-10-11", 272.0], ["2025-11-24", 315.0], ["2026-01-26", 341.0], ["2026-04-01", 370.0]]}, {"a": "(A)001060600376", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 253.0, "pv": 382.0, "pd": 362.9, "g": 129.0, "d": 286, "gdp": 0.451, "bb": 8595.0, "bn": 8165.25, "np": 6, "h": [["2025-06-19", 253.0], ["2025-08-15", 284.0], ["2025-10-11", 299.0], ["2025-11-24", 325.0], ["2026-01-26", 359.0], ["2026-04-01", 382.0]]}, {"a": "(A)001050303586", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 149.5, "pv": 368.0, "pd": 349.6, "g": 218.5, "d": 403, "gdp": 0.542, "bb": 8280.0, "bn": 7866.0, "np": 7, "h": [["2025-02-22", 149.5], ["2025-03-29", 195.0], ["2025-04-22", 221.0], ["2025-08-15", 256.0], ["2025-11-21", 301.0], ["2026-01-26", 341.0], ["2026-04-01", 368.0]]}, {"a": "(A)001050302628", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 170.5, "pv": 416.0, "pd": 395.2, "g": 245.5, "d": 403, "gdp": 0.609, "bb": 9360.0, "bn": 8892.0, "np": 8, "h": [["2025-02-22", 170.5], ["2025-03-29", 211.0], ["2025-04-22", 223.0], ["2025-08-15", 303.0], ["2025-10-11", 307.0], ["2025-11-24", 348.0], ["2026-01-26", 385.0], ["2026-04-01", 416.0]]}, {"a": "(A)001060600093", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 290.0, "pv": 451.0, "pd": 428.4, "g": 161.0, "d": 286, "gdp": 0.563, "bb": 10147.5, "bn": 9639.0, "np": 5, "h": [["2025-06-19", 290.0], ["2025-08-15", 318.0], ["2025-11-21", 341.0], ["2026-01-26", 398.0], ["2026-04-01", 451.0]]}, {"a": "(A)001050303579", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 166.0, "pv": 384.0, "pd": 364.8, "g": 218.0, "d": 404, "gdp": 0.54, "bb": 8640.0, "bn": 8208.0, "np": 8, "h": [["2025-02-21", 166.0], ["2025-03-29", 201.0], ["2025-04-22", 206.0], ["2025-08-15", 267.0], ["2025-10-11", 268.0], ["2025-11-24", 313.0], ["2026-01-26", 345.0], ["2026-04-01", 384.0]]}, {"a": "(A)001060600062", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 276.0, "pv": 411.0, "pd": 390.4, "g": 135.0, "d": 286, "gdp": 0.472, "bb": 9247.5, "bn": 8784.0, "np": 5, "h": [["2025-06-19", 276.0], ["2025-08-15", 313.0], ["2025-11-21", 324.0], ["2026-01-26", 378.0], ["2026-04-01", 411.0]]}, {"a": "(A)00000021020", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 259.0, "pv": 432.0, "pd": 410.4, "g": 173.0, "d": 362, "gdp": 0.478, "bb": 9720.0, "bn": 9234.0, "np": 6, "h": [["2025-04-04", 259.0], ["2025-04-22", 284.0], ["2025-10-11", 345.0], ["2025-11-24", 374.0], ["2026-01-26", 413.0], ["2026-04-01", 432.0]]}, {"a": "(A)000454074535", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 194.5, "pv": 394.0, "pd": 374.3, "g": 199.5, "d": 404, "gdp": 0.494, "bb": 8865.0, "bn": 8421.75, "np": 7, "h": [["2025-02-21", 194.5], ["2025-04-22", 259.0], ["2025-08-15", 295.0], ["2025-10-11", 311.0], ["2025-11-24", 355.0], ["2026-01-26", 390.0], ["2026-04-01", 394.0]]}, {"a": "(A)001060600065", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 247.0, "pv": 388.0, "pd": 368.6, "g": 141.0, "d": 286, "gdp": 0.493, "bb": 8730.0, "bn": 8293.5, "np": 6, "h": [["2025-06-19", 247.0], ["2025-08-15", 287.0], ["2025-10-11", 289.0], ["2025-11-24", 325.0], ["2026-01-26", 365.0], ["2026-04-01", 388.0]]}, {"a": "(A)000454079298", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 183.5, "pv": 417.0, "pd": 396.1, "g": 233.5, "d": 404, "gdp": 0.578, "bb": 9382.5, "bn": 8912.25, "np": 7, "h": [["2025-02-21", 183.5], ["2025-03-29", 230.0], ["2025-04-22", 252.0], ["2025-08-15", 298.0], ["2025-11-21", 312.0], ["2026-01-26", 377.0], ["2026-04-01", 417.0]]}, {"a": "(A)001060600084", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 279.0, "pv": 461.0, "pd": 437.9, "g": 182.0, "d": 286, "gdp": 0.636, "bb": 10372.5, "bn": 9852.75, "np": 5, "h": [["2025-06-19", 279.0], ["2025-08-15", 326.0], ["2025-11-21", 364.0], ["2026-01-26", 406.0], ["2026-04-01", 461.0]]}, {"a": "(A)001060600110", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 265.0, "pv": 423.0, "pd": 401.8, "g": 158.0, "d": 286, "gdp": 0.552, "bb": 9517.5, "bn": 9040.5, "np": 6, "h": [["2025-06-19", 265.0], ["2025-08-15", 307.0], ["2025-10-11", 332.0], ["2025-11-24", 355.0], ["2026-01-26", 401.0], ["2026-04-01", 423.0]]}, {"a": "(B)000448570923", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 302.0, "pv": 401.0, "pd": 380.9, "g": 99.0, "d": 229, "gdp": 0.432, "bb": 9022.5, "bn": 8570.25, "np": 5, "h": [["2025-08-15", 302.0], ["2025-10-11", 305.0], ["2025-11-24", 350.0], ["2026-01-26", 375.0], ["2026-04-01", 401.0]]}, {"a": "(A)001050303615", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 188.0, "pv": 418.0, "pd": 397.1, "g": 230.0, "d": 404, "gdp": 0.569, "bb": 9405.0, "bn": 8934.75, "np": 8, "h": [["2025-02-21", 188.0], ["2025-03-29", 225.0], ["2025-04-22", 252.0], ["2025-08-15", 303.0], ["2025-10-11", 316.0], ["2025-11-24", 348.0], ["2026-01-26", 378.0], ["2026-04-01", 418.0]]}, {"a": "(A)000454059353", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 194.5, "pv": 412.0, "pd": 391.4, "g": 217.5, "d": 403, "gdp": 0.54, "bb": 9270.0, "bn": 8806.5, "np": 6, "h": [["2025-02-22", 194.5], ["2025-04-22", 275.0], ["2025-08-15", 308.0], ["2025-11-21", 326.0], ["2026-01-26", 388.0], ["2026-04-01", 412.0]]}, {"a": "(A)000448000163", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 247.0, "pv": 408.0, "pd": 387.6, "g": 161.0, "d": 362, "gdp": 0.445, "bb": 9180.0, "bn": 8721.0, "np": 6, "h": [["2025-04-04", 247.0], ["2025-04-22", 294.0], ["2025-08-15", 306.0], ["2025-11-21", 329.0], ["2026-01-26", 377.0], ["2026-04-01", 408.0]]}, {"a": "(A)001050302836", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 190.5, "pv": 379.0, "pd": 360.1, "g": 188.5, "d": 404, "gdp": 0.467, "bb": 8527.5, "bn": 8102.25, "np": 8, "h": [["2025-02-21", 190.5], ["2025-03-29", 224.0], ["2025-04-22", 258.0], ["2025-08-15", 292.0], ["2025-10-11", 304.0], ["2025-11-24", 326.0], ["2026-01-26", 363.0], ["2026-04-01", 379.0]]}, {"a": "(A)00000021379", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 256.0, "pv": 396.0, "pd": 376.2, "g": 140.0, "d": 362, "gdp": 0.387, "bb": 8910.0, "bn": 8464.5, "np": 7, "h": [["2025-04-04", 256.0], ["2025-04-22", 282.0], ["2025-08-15", 307.0], ["2025-10-11", 306.0], ["2025-11-24", 343.0], ["2026-01-26", 381.0], ["2026-04-01", 396.0]]}, {"a": "(A)001050303047", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 175.0, "pv": 407.0, "pd": 386.6, "g": 232.0, "d": 404, "gdp": 0.574, "bb": 9157.5, "bn": 8698.5, "np": 8, "h": [["2025-02-21", 175.0], ["2025-03-29", 220.0], ["2025-04-22", 249.0], ["2025-08-15", 291.0], ["2025-10-11", 303.0], ["2025-11-24", 333.0], ["2026-01-26", 371.0], ["2026-04-01", 407.0]]}, {"a": "(A)000454062232", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 153.5, "pv": 367.0, "pd": 348.6, "g": 213.5, "d": 403, "gdp": 0.53, "bb": 8257.5, "bn": 7843.5, "np": 7, "h": [["2025-02-22", 153.5], ["2025-03-29", 203.0], ["2025-04-22", 228.0], ["2025-08-15", 271.0], ["2025-11-21", 301.0], ["2026-01-26", 333.0], ["2026-04-01", 367.0]]}, {"a": "(A)068000070340", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 301.0, "pv": 444.0, "pd": 421.8, "g": 143.0, "d": 229, "gdp": 0.624, "bb": 9990.0, "bn": 9490.5, "np": 5, "h": [["2025-08-15", 301.0], ["2025-10-11", 308.0], ["2025-11-24", 345.0], ["2026-01-26", 394.0], ["2026-04-01", 444.0]]}, {"a": "(A)001050303128", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 173.5, "pv": 402.0, "pd": 381.9, "g": 228.5, "d": 403, "gdp": 0.567, "bb": 9045.0, "bn": 8592.75, "np": 7, "h": [["2025-02-22", 173.5], ["2025-03-29", 221.0], ["2025-04-22", 237.0], ["2025-08-15", 278.0], ["2025-11-21", 308.0], ["2026-01-26", 361.0], ["2026-04-01", 402.0]]}, {"a": "(A)068000093310", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "", "pi": 358.0, "pv": 407.0, "pd": 386.6, "g": 49.0, "d": 128, "gdp": 0.383, "bb": 9157.5, "bn": 8698.5, "np": 3, "h": [["2025-11-24", 358.0], ["2026-01-26", 391.0], ["2026-04-01", 407.0]]}, {"a": "(A)001050303024", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 163.5, "pv": 414.0, "pd": 393.3, "g": 250.5, "d": 404, "gdp": 0.62, "bb": 9315.0, "bn": 8849.25, "np": 8, "h": [["2025-02-21", 163.5], ["2025-03-29", 195.0], ["2025-04-22", 225.0], ["2025-08-15", 278.0], ["2025-10-11", 283.0], ["2025-11-24", 330.0], ["2026-01-26", 360.0], ["2026-04-01", 414.0]]}, {"a": "(A)000447999504", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 255.0, "pv": 414.0, "pd": 393.3, "g": 159.0, "d": 362, "gdp": 0.439, "bb": 9315.0, "bn": 8849.25, "np": 6, "h": [["2025-04-04", 255.0], ["2025-04-22", 274.0], ["2025-08-15", 303.0], ["2025-11-21", 329.0], ["2026-01-26", 374.0], ["2026-04-01", 414.0]]}, {"a": "(A)000454062119", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 170.5, "pv": 375.0, "pd": 356.2, "g": 204.5, "d": 404, "gdp": 0.506, "bb": 8437.5, "bn": 8014.5, "np": 7, "h": [["2025-02-21", 170.5], ["2025-04-22", 236.0], ["2025-08-15", 270.0], ["2025-10-11", 267.0], ["2025-11-24", 310.0], ["2026-01-26", 331.0], ["2026-04-01", 375.0]]}, {"a": "(A)000448000641", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 260.0, "pv": 392.0, "pd": 372.4, "g": 132.0, "d": 362, "gdp": 0.365, "bb": 8820.0, "bn": 8379.0, "np": 7, "h": [["2025-04-04", 260.0], ["2025-04-22", 281.0], ["2025-08-15", 301.0], ["2025-10-11", 323.0], ["2025-11-24", 354.0], ["2026-01-26", 363.0], ["2026-04-01", 392.0]]}, {"a": "(A)000454079434", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 173.5, "pv": 424.0, "pd": 402.8, "g": 250.5, "d": 403, "gdp": 0.622, "bb": 9540.0, "bn": 9063.0, "np": 7, "h": [["2025-02-22", 173.5], ["2025-03-29", 214.0], ["2025-04-22", 233.0], ["2025-08-15", 291.0], ["2025-11-21", 316.0], ["2026-01-26", 379.0], ["2026-04-01", 424.0]]}, {"a": "(A)001050302831", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 188.0, "pv": 399.0, "pd": 379.0, "g": 211.0, "d": 404, "gdp": 0.522, "bb": 8977.5, "bn": 8527.5, "np": 8, "h": [["2025-02-21", 188.0], ["2025-03-29", 232.0], ["2025-04-22", 260.0], ["2025-08-15", 292.0], ["2025-10-11", 282.0], ["2025-11-24", 339.0], ["2026-01-26", 365.0], ["2026-04-01", 399.0]]}, {"a": "(A)001050302623", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 168.5, "pv": 419.0, "pd": 398.0, "g": 250.5, "d": 403, "gdp": 0.622, "bb": 9427.5, "bn": 8955.0, "np": 7, "h": [["2025-02-22", 168.5], ["2025-03-29", 217.0], ["2025-04-22", 242.0], ["2025-08-15", 293.0], ["2025-11-21", 317.0], ["2026-01-26", 379.0], ["2026-04-01", 419.0]]}, {"a": "(A)001050303176", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 176.0, "pv": 401.0, "pd": 380.9, "g": 225.0, "d": 403, "gdp": 0.558, "bb": 9022.5, "bn": 8570.25, "np": 8, "h": [["2025-02-22", 176.0], ["2025-03-29", 229.0], ["2025-04-22", 254.0], ["2025-08-15", 290.0], ["2025-10-11", 294.0], ["2025-11-24", 334.0], ["2026-01-26", 360.0], ["2026-04-01", 401.0]]}, {"a": "(A)001050303597", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 181.0, "pv": 387.0, "pd": 367.6, "g": 206.0, "d": 403, "gdp": 0.511, "bb": 8707.5, "bn": 8271.0, "np": 8, "h": [["2025-02-22", 181.0], ["2025-03-29", 200.0], ["2025-04-22", 231.0], ["2025-08-15", 278.0], ["2025-10-11", 270.0], ["2025-11-24", 322.0], ["2026-01-26", 363.0], ["2026-04-01", 387.0]]}, {"a": "(A)00000021325", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 233.0, "pv": 375.0, "pd": 356.2, "g": 142.0, "d": 362, "gdp": 0.392, "bb": 8437.5, "bn": 8014.5, "np": 7, "h": [["2025-04-04", 233.0], ["2025-04-22", 272.0], ["2025-08-15", 284.0], ["2025-10-11", 293.0], ["2025-11-24", 323.0], ["2026-01-26", 360.0], ["2026-04-01", 375.0]]}, {"a": "(A)001050303507", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 159.5, "pv": 405.0, "pd": 384.8, "g": 245.5, "d": 403, "gdp": 0.609, "bb": 9112.5, "bn": 8658.0, "np": 8, "h": [["2025-02-22", 159.5], ["2025-03-29", 204.0], ["2025-04-22", 230.0], ["2025-08-15", 280.0], ["2025-10-11", 285.0], ["2025-11-24", 329.0], ["2026-01-26", 364.0], ["2026-04-01", 405.0]]}, {"a": "(A)001060600094", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 259.0, "pv": 395.0, "pd": 375.2, "g": 136.0, "d": 286, "gdp": 0.476, "bb": 8887.5, "bn": 8442.0, "np": 5, "h": [["2025-06-19", 259.0], ["2025-08-15", 301.0], ["2025-11-21", 326.0], ["2026-01-26", 362.0], ["2026-04-01", 395.0]]}, {"a": "(A)068000093187", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 310.0, "pv": 390.0, "pd": 370.5, "g": 80.0, "d": 131, "gdp": 0.611, "bb": 8775.0, "bn": 8336.25, "np": 3, "h": [["2025-11-21", 310.0], ["2026-01-26", 363.0], ["2026-04-01", 390.0]]}, {"a": "(A)000454079425", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 182.5, "pv": 410.0, "pd": 389.5, "g": 227.5, "d": 403, "gdp": 0.565, "bb": 9225.0, "bn": 8763.75, "np": 8, "h": [["2025-02-22", 182.5], ["2025-03-29", 226.0], ["2025-04-22", 236.0], ["2025-08-15", 287.0], ["2025-10-11", 299.0], ["2025-11-24", 341.0], ["2026-01-26", 378.0], ["2026-04-01", 410.0]]}, {"a": "(A)001060600107", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 253.0, "pv": 419.0, "pd": 398.0, "g": 166.0, "d": 286, "gdp": 0.58, "bb": 9427.5, "bn": 8955.0, "np": 5, "h": [["2025-06-19", 253.0], ["2025-08-15", 289.0], ["2025-11-21", 318.0], ["2026-01-26", 365.0], ["2026-04-01", 419.0]]}, {"a": "(A)000454079429", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 192.0, "pv": 439.0, "pd": 417.0, "g": 247.0, "d": 403, "gdp": 0.613, "bb": 9877.5, "bn": 9382.5, "np": 7, "h": [["2025-02-22", 192.0], ["2025-03-29", 230.0], ["2025-04-22", 250.0], ["2025-08-15", 298.0], ["2025-11-21", 328.0], ["2026-01-26", 392.0], ["2026-04-01", 439.0]]}, {"a": "(A)001060600013", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 252.0, "pv": 354.0, "pd": 336.3, "g": 102.0, "d": 286, "gdp": 0.357, "bb": 7965.0, "bn": 7566.75, "np": 6, "h": [["2025-06-19", 252.0], ["2025-08-15", 286.0], ["2025-10-11", 303.0], ["2025-11-24", 333.0], ["2026-01-26", 366.0], ["2026-04-01", 354.0]]}, {"a": "(A)068000070052", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 329.0, "pv": 439.0, "pd": 417.0, "g": 110.0, "d": 229, "gdp": 0.48, "bb": 9877.5, "bn": 9382.5, "np": 5, "h": [["2025-08-15", 329.0], ["2025-10-11", 351.0], ["2025-11-24", 366.0], ["2026-01-26", 399.0], ["2026-04-01", 439.0]]}, {"a": "(A)00000021022", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 255.0, "pv": 428.0, "pd": 406.6, "g": 173.0, "d": 362, "gdp": 0.478, "bb": 9630.0, "bn": 9148.5, "np": 7, "h": [["2025-04-04", 255.0], ["2025-04-22", 298.0], ["2025-08-15", 326.0], ["2025-10-11", 320.0], ["2025-11-24", 359.0], ["2026-01-26", 392.0], ["2026-04-01", 428.0]]}, {"a": "(A)001050303266", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 176.0, "pv": 389.0, "pd": 369.5, "g": 213.0, "d": 403, "gdp": 0.529, "bb": 8752.5, "bn": 8313.75, "np": 8, "h": [["2025-02-22", 176.0], ["2025-03-29", 220.0], ["2025-04-22", 232.0], ["2025-08-15", 284.0], ["2025-10-11", 287.0], ["2025-11-24", 319.0], ["2026-01-26", 360.0], ["2026-04-01", 389.0]]}, {"a": "(A)001050303576", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 218.0, "pv": 379.0, "pd": 360.1, "g": 161.0, "d": 368, "gdp": 0.438, "bb": 8527.5, "bn": 8102.25, "np": 7, "h": [["2025-03-29", 218.0], ["2025-04-22", 246.0], ["2025-08-15", 280.0], ["2025-10-11", 279.0], ["2025-11-24", 311.0], ["2026-01-26", 346.0], ["2026-04-01", 379.0]]}, {"a": "(A)001050303296", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 179.0, "pv": 376.0, "pd": 357.2, "g": 197.0, "d": 404, "gdp": 0.488, "bb": 8460.0, "bn": 8037.0, "np": 7, "h": [["2025-02-21", 179.0], ["2025-03-29", 222.0], ["2025-04-22", 230.0], ["2025-08-15", 276.0], ["2025-11-21", 302.0], ["2026-01-26", 346.0], ["2026-04-01", 376.0]]}, {"a": "(A)001050303567", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 173.0, "pv": 370.0, "pd": 351.5, "g": 197.0, "d": 404, "gdp": 0.488, "bb": 8325.0, "bn": 7908.75, "np": 7, "h": [["2025-02-21", 173.0], ["2025-03-29", 214.0], ["2025-04-22", 232.0], ["2025-08-15", 278.0], ["2025-11-21", 307.0], ["2026-01-26", 358.0], ["2026-04-01", 370.0]]}, {"a": "(A)001050302631", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 160.5, "pv": 397.0, "pd": 377.1, "g": 236.5, "d": 404, "gdp": 0.585, "bb": 8932.5, "bn": 8484.75, "np": 6, "h": [["2025-02-21", 160.5], ["2025-08-15", 265.0], ["2025-10-11", 281.0], ["2025-11-24", 310.0], ["2026-01-26", 345.0], ["2026-04-01", 397.0]]}, {"a": "(A)001050303007", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 185.5, "pv": 382.0, "pd": 362.9, "g": 196.5, "d": 403, "gdp": 0.488, "bb": 8595.0, "bn": 8165.25, "np": 7, "h": [["2025-02-22", 185.5], ["2025-03-29", 219.0], ["2025-04-22", 226.0], ["2025-08-15", 275.0], ["2025-11-21", 305.0], ["2026-01-26", 348.0], ["2026-04-01", 382.0]]}, {"a": "(A)001050302865", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 174.0, "pv": 404.0, "pd": 383.8, "g": 230.0, "d": 404, "gdp": 0.569, "bb": 9090.0, "bn": 8635.5, "np": 8, "h": [["2025-02-21", 174.0], ["2025-03-29", 235.0], ["2025-04-22", 256.0], ["2025-08-15", 283.0], ["2025-10-11", 304.0], ["2025-11-24", 345.0], ["2026-01-26", 376.0], ["2026-04-01", 404.0]]}, {"a": "(A)001050303152", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 186.5, "pv": 378.0, "pd": 359.1, "g": 191.5, "d": 404, "gdp": 0.474, "bb": 8505.0, "bn": 8079.75, "np": 7, "h": [["2025-02-21", 186.5], ["2025-03-29", 219.0], ["2025-04-22", 240.0], ["2025-08-15", 275.0], ["2025-11-21", 304.0], ["2026-01-26", 349.0], ["2026-04-01", 378.0]]}, {"a": "(A)00000021151", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 204.0, "pv": 397.0, "pd": 377.1, "g": 193.0, "d": 362, "gdp": 0.533, "bb": 8932.5, "bn": 8484.75, "np": 6, "h": [["2025-04-04", 204.0], ["2025-04-22", 246.0], ["2025-08-15", 277.0], ["2025-11-21", 307.0], ["2026-01-26", 355.0], ["2026-04-01", 397.0]]}, {"a": "(A)001050302910", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 183.0, "pv": 434.0, "pd": 412.3, "g": 251.0, "d": 404, "gdp": 0.621, "bb": 9765.0, "bn": 9276.75, "np": 7, "h": [["2025-02-21", 183.0], ["2025-03-29", 241.0], ["2025-04-22", 252.0], ["2025-08-15", 312.0], ["2025-11-21", 342.0], ["2026-01-26", 398.0], ["2026-04-01", 434.0]]}, {"a": "(A)001050302679", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 176.0, "pv": 380.0, "pd": 361.0, "g": 204.0, "d": 404, "gdp": 0.505, "bb": 8550.0, "bn": 8122.5, "np": 8, "h": [["2025-02-21", 176.0], ["2025-03-29", 215.0], ["2025-04-22", 236.0], ["2025-08-15", 274.0], ["2025-10-11", 280.0], ["2025-11-24", 317.0], ["2026-01-26", 348.0], ["2026-04-01", 380.0]]}, {"a": "(A)000454079438", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 182.0, "pv": 423.0, "pd": 401.8, "g": 241.0, "d": 403, "gdp": 0.598, "bb": 9517.5, "bn": 9040.5, "np": 8, "h": [["2025-02-22", 182.0], ["2025-03-29", 222.0], ["2025-04-22", 243.0], ["2025-08-15", 301.0], ["2025-10-11", 315.0], ["2025-11-24", 356.0], ["2026-01-26", 391.0], ["2026-04-01", 423.0]]}, {"a": "(A)001050302975", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 171.0, "pv": 394.0, "pd": 374.3, "g": 223.0, "d": 403, "gdp": 0.553, "bb": 8865.0, "bn": 8421.75, "np": 8, "h": [["2025-02-22", 171.0], ["2025-03-29", 223.0], ["2025-04-22", 241.0], ["2025-08-15", 302.0], ["2025-10-11", 305.0], ["2025-11-24", 342.0], ["2026-01-26", 375.0], ["2026-04-01", 394.0]]}, {"a": "(A)001050303031", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 166.0, "pv": 371.0, "pd": 352.4, "g": 205.0, "d": 403, "gdp": 0.509, "bb": 8347.5, "bn": 7929.0, "np": 7, "h": [["2025-02-22", 166.0], ["2025-03-29", 199.0], ["2025-04-22", 228.0], ["2025-08-15", 270.0], ["2025-11-21", 304.0], ["2026-01-26", 349.0], ["2026-04-01", 371.0]]}, {"a": "(A)000415784072", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 240.0, "pv": 391.0, "pd": 371.4, "g": 151.0, "d": 362, "gdp": 0.417, "bb": 8797.5, "bn": 8356.5, "np": 6, "h": [["2025-04-04", 240.0], ["2025-04-22", 266.0], ["2025-08-15", 309.0], ["2025-11-21", 333.0], ["2026-01-26", 368.0], ["2026-04-01", 391.0]]}, {"a": "(A)000438678819", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 210.0, "pv": 410.0, "pd": 389.5, "g": 200.0, "d": 362, "gdp": 0.552, "bb": 9225.0, "bn": 8763.75, "np": 7, "h": [["2025-04-04", 210.0], ["2025-04-22", 243.0], ["2025-08-15", 284.0], ["2025-10-11", 295.0], ["2025-11-24", 320.0], ["2026-01-26", 357.0], ["2026-04-01", 410.0]]}, {"a": "(A)001050303044", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 181.5, "pv": 418.0, "pd": 397.1, "g": 236.5, "d": 404, "gdp": 0.585, "bb": 9405.0, "bn": 8934.75, "np": 7, "h": [["2025-02-21", 181.5], ["2025-03-29", 215.0], ["2025-04-22", 241.0], ["2025-08-15", 290.0], ["2025-11-21", 311.0], ["2026-01-26", 370.0], ["2026-04-01", 418.0]]}, {"a": "(A)000454079302", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 165.5, "pv": 385.0, "pd": 365.8, "g": 219.5, "d": 404, "gdp": 0.543, "bb": 8662.5, "bn": 8230.5, "np": 7, "h": [["2025-02-21", 165.5], ["2025-03-29", 221.0], ["2025-04-22", 236.0], ["2025-08-15", 295.0], ["2025-11-21", 307.0], ["2026-01-26", 373.0], ["2026-04-01", 385.0]]}, {"a": "(A)000454062208", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 200.0, "pv": 425.0, "pd": 403.8, "g": 225.0, "d": 404, "gdp": 0.557, "bb": 9562.5, "bn": 9085.5, "np": 8, "h": [["2025-02-21", 200.0], ["2025-03-29", 249.0], ["2025-04-22", 270.0], ["2025-08-15", 307.0], ["2025-10-11", 320.0], ["2025-11-24", 352.0], ["2026-01-26", 384.0], ["2026-04-01", 425.0]]}, {"a": "(A)001060600068", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 269.0, "pv": 424.0, "pd": 402.8, "g": 155.0, "d": 286, "gdp": 0.542, "bb": 9540.0, "bn": 9063.0, "np": 5, "h": [["2025-06-19", 269.0], ["2025-08-15", 307.0], ["2025-11-21", 327.0], ["2026-01-26", 379.0], ["2026-04-01", 424.0]]}, {"a": "(A)001060600066", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 278.0, "pv": 393.0, "pd": 373.3, "g": 115.0, "d": 286, "gdp": 0.402, "bb": 8842.5, "bn": 8399.25, "np": 6, "h": [["2025-06-19", 278.0], ["2025-08-15", 327.0], ["2025-10-11", 332.0], ["2025-11-24", 352.0], ["2026-01-26", 374.0], ["2026-04-01", 393.0]]}, {"a": "(A)001060600112", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 248.0, "pv": 405.0, "pd": 384.8, "g": 157.0, "d": 286, "gdp": 0.549, "bb": 9112.5, "bn": 8658.0, "np": 5, "h": [["2025-06-19", 248.0], ["2025-08-15", 285.0], ["2025-11-21", 308.0], ["2026-01-26", 352.0], ["2026-04-01", 405.0]]}, {"a": "(A)001050303043", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 157.5, "pv": 375.0, "pd": 356.2, "g": 217.5, "d": 404, "gdp": 0.538, "bb": 8437.5, "bn": 8014.5, "np": 8, "h": [["2025-02-21", 157.5], ["2025-03-29", 217.0], ["2025-04-22", 235.0], ["2025-08-15", 272.0], ["2025-10-11", 279.0], ["2025-11-24", 327.0], ["2026-01-26", 347.0], ["2026-04-01", 375.0]]}, {"a": "(A)000454060172", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 175.5, "pv": 397.0, "pd": 377.1, "g": 221.5, "d": 404, "gdp": 0.548, "bb": 8932.5, "bn": 8484.75, "np": 7, "h": [["2025-02-21", 175.5], ["2025-03-29", 222.0], ["2025-04-22", 246.0], ["2025-08-15", 291.0], ["2025-11-21", 323.0], ["2026-01-26", 367.0], ["2026-04-01", 397.0]]}, {"a": "(A)001050303311", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 191.0, "pv": 399.0, "pd": 379.0, "g": 208.0, "d": 404, "gdp": 0.515, "bb": 8977.5, "bn": 8527.5, "np": 7, "h": [["2025-02-21", 191.0], ["2025-03-29", 223.0], ["2025-04-22", 232.0], ["2025-08-15", 287.0], ["2025-11-21", 309.0], ["2026-01-26", 368.0], ["2026-04-01", 399.0]]}, {"a": "(A)001060600024", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 266.0, "pv": 444.0, "pd": 421.8, "g": 178.0, "d": 286, "gdp": 0.622, "bb": 9990.0, "bn": 9490.5, "np": 5, "h": [["2025-06-19", 266.0], ["2025-08-15", 315.0], ["2025-11-21", 335.0], ["2026-01-26", 392.0], ["2026-04-01", 444.0]]}, {"a": "(A)000454079911", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 182.5, "pv": 418.0, "pd": 397.1, "g": 235.5, "d": 403, "gdp": 0.584, "bb": 9405.0, "bn": 8934.75, "np": 7, "h": [["2025-02-22", 182.5], ["2025-03-29", 221.0], ["2025-04-22", 242.0], ["2025-08-15", 293.0], ["2025-11-21", 320.0], ["2026-01-26", 379.0], ["2026-04-01", 418.0]]}, {"a": "(A)001050302713", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 187.0, "pv": 399.0, "pd": 379.0, "g": 212.0, "d": 404, "gdp": 0.525, "bb": 8977.5, "bn": 8527.5, "np": 8, "h": [["2025-02-21", 187.0], ["2025-03-29", 206.0], ["2025-04-22", 233.0], ["2025-08-15", 289.0], ["2025-10-11", 303.0], ["2025-11-24", 332.0], ["2026-01-26", 364.0], ["2026-04-01", 399.0]]}, {"a": "(A)001050303290", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 183.0, "pv": 403.0, "pd": 382.8, "g": 220.0, "d": 404, "gdp": 0.545, "bb": 9067.5, "bn": 8613.0, "np": 8, "h": [["2025-02-21", 183.0], ["2025-03-29", 228.0], ["2025-04-22", 241.0], ["2025-08-15", 280.0], ["2025-10-11", 290.0], ["2025-11-24", 333.0], ["2026-01-26", 362.0], ["2026-04-01", 403.0]]}, {"a": "(A)000454079364", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 174.5, "pv": 421.0, "pd": 399.9, "g": 246.5, "d": 404, "gdp": 0.61, "bb": 9472.5, "bn": 8997.75, "np": 8, "h": [["2025-02-21", 174.5], ["2025-03-29", 221.0], ["2025-04-22", 247.0], ["2025-08-15", 308.0], ["2025-10-11", 302.0], ["2025-11-24", 349.0], ["2026-01-26", 398.0], ["2026-04-01", 421.0]]}, {"a": "(A)000454062127", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 181.5, "pv": 406.0, "pd": 385.7, "g": 224.5, "d": 404, "gdp": 0.556, "bb": 9135.0, "bn": 8678.25, "np": 8, "h": [["2025-02-21", 181.5], ["2025-03-29", 231.0], ["2025-04-22", 249.0], ["2025-08-15", 312.0], ["2025-10-11", 304.0], ["2025-11-24", 353.0], ["2026-01-26", 376.0], ["2026-04-01", 406.0]]}, {"a": "(A)000448001376", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 251.0, "pv": 420.0, "pd": 399.0, "g": 169.0, "d": 362, "gdp": 0.467, "bb": 9450.0, "bn": 8977.5, "np": 6, "h": [["2025-04-04", 251.0], ["2025-04-22", 272.0], ["2025-08-15", 315.0], ["2025-11-21", 318.0], ["2026-01-26", 360.0], ["2026-04-01", 420.0]]}, {"a": "(A)000454079427", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 157.5, "pv": 379.0, "pd": 360.1, "g": 221.5, "d": 404, "gdp": 0.548, "bb": 8527.5, "bn": 8102.25, "np": 8, "h": [["2025-02-21", 157.5], ["2025-03-29", 193.5], ["2025-04-22", 203.0], ["2025-08-15", 263.0], ["2025-10-11", 288.0], ["2025-11-24", 314.0], ["2026-01-26", 352.0], ["2026-04-01", 379.0]]}, {"a": "(A)001050303282", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 180.0, "pv": 390.0, "pd": 370.5, "g": 210.0, "d": 404, "gdp": 0.52, "bb": 8775.0, "bn": 8336.25, "np": 7, "h": [["2025-02-21", 180.0], ["2025-03-29", 210.0], ["2025-04-22", 226.0], ["2025-08-15", 293.0], ["2025-11-21", 321.0], ["2026-01-26", 378.0], ["2026-04-01", 390.0]]}, {"a": "(A)001060600331", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 246.0, "pv": 401.0, "pd": 380.9, "g": 155.0, "d": 286, "gdp": 0.542, "bb": 9022.5, "bn": 8570.25, "np": 5, "h": [["2025-06-19", 246.0], ["2025-08-15", 289.0], ["2025-11-21", 306.0], ["2026-01-26", 356.0], ["2026-04-01", 401.0]]}, {"a": "(A)000454077925", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 190.5, "pv": 414.0, "pd": 393.3, "g": 223.5, "d": 404, "gdp": 0.553, "bb": 9315.0, "bn": 8849.25, "np": 7, "h": [["2025-02-21", 190.5], ["2025-03-29", 222.0], ["2025-04-22", 258.0], ["2025-08-15", 312.0], ["2025-11-21", 319.0], ["2026-01-26", 388.0], ["2026-04-01", 414.0]]}, {"a": "(A)001050302748", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 172.5, "pv": 417.0, "pd": 396.1, "g": 244.5, "d": 404, "gdp": 0.605, "bb": 9382.5, "bn": 8912.25, "np": 7, "h": [["2025-02-21", 172.5], ["2025-03-29", 228.0], ["2025-04-22", 240.0], ["2025-08-15", 278.0], ["2025-11-21", 316.0], ["2026-01-26", 371.0], ["2026-04-01", 417.0]]}, {"a": "(A)068000070105", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 286.0, "pv": 424.0, "pd": 402.8, "g": 138.0, "d": 229, "gdp": 0.603, "bb": 9540.0, "bn": 9063.0, "np": 4, "h": [["2025-08-15", 286.0], ["2025-11-21", 320.0], ["2026-01-26", 380.0], ["2026-04-01", 424.0]]}, {"a": "(A)001050302923", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 146.5, "pv": 406.0, "pd": 385.7, "g": 259.5, "d": 403, "gdp": 0.644, "bb": 9135.0, "bn": 8678.25, "np": 7, "h": [["2025-02-22", 146.5], ["2025-03-29", 197.5], ["2025-04-22", 221.0], ["2025-08-15", 277.0], ["2025-11-21", 315.0], ["2026-01-26", 361.0], ["2026-04-01", 406.0]]}, {"a": "(A)001050302685", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 180.5, "pv": 413.0, "pd": 392.3, "g": 232.5, "d": 404, "gdp": 0.575, "bb": 9292.5, "bn": 8826.75, "np": 7, "h": [["2025-02-21", 180.5], ["2025-03-29", 236.0], ["2025-04-22", 249.0], ["2025-08-15", 298.0], ["2025-11-21", 331.0], ["2026-01-26", 381.0], ["2026-04-01", 413.0]]}, {"a": "(A)00000021095", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 239.0, "pv": 372.0, "pd": 353.4, "g": 133.0, "d": 362, "gdp": 0.367, "bb": 8370.0, "bn": 7951.5, "np": 6, "h": [["2025-04-04", 239.0], ["2025-04-22", 255.0], ["2025-08-15", 281.0], ["2025-11-21", 305.0], ["2026-01-26", 332.0], ["2026-04-01", 372.0]]}, {"a": "(A)001050303213", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 182.5, "pv": 397.0, "pd": 377.1, "g": 214.5, "d": 404, "gdp": 0.531, "bb": 8932.5, "bn": 8484.75, "np": 7, "h": [["2025-02-21", 182.5], ["2025-03-29", 234.0], ["2025-04-22", 243.0], ["2025-08-15", 291.0], ["2025-11-21", 330.0], ["2026-01-26", 374.0], ["2026-04-01", 397.0]]}, {"a": "(A)001050303228", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 171.5, "pv": 381.0, "pd": 361.9, "g": 209.5, "d": 404, "gdp": 0.519, "bb": 8572.5, "bn": 8142.75, "np": 8, "h": [["2025-02-21", 171.5], ["2025-03-29", 216.0], ["2025-04-22", 223.0], ["2025-08-15", 285.0], ["2025-10-11", 289.0], ["2025-11-24", 322.0], ["2026-01-26", 358.0], ["2026-04-01", 381.0]]}, {"a": "(A)001050303087", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 155.0, "pv": 397.0, "pd": 377.1, "g": 242.0, "d": 404, "gdp": 0.599, "bb": 8932.5, "bn": 8484.75, "np": 8, "h": [["2025-02-21", 155.0], ["2025-03-29", 192.5], ["2025-04-22", 214.0], ["2025-08-15", 262.0], ["2025-10-11", 289.0], ["2025-11-24", 316.0], ["2026-01-26", 367.0], ["2026-04-01", 397.0]]}, {"a": "(A)001050303243", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 174.0, "pv": 409.0, "pd": 388.5, "g": 235.0, "d": 403, "gdp": 0.583, "bb": 9202.5, "bn": 8741.25, "np": 8, "h": [["2025-02-22", 174.0], ["2025-03-29", 209.0], ["2025-04-22", 233.0], ["2025-08-15", 283.0], ["2025-10-11", 302.0], ["2025-11-24", 337.0], ["2026-01-26", 364.0], ["2026-04-01", 409.0]]}, {"a": "(A)001050302754", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 183.0, "pv": 356.0, "pd": 338.2, "g": 173.0, "d": 404, "gdp": 0.428, "bb": 8010.0, "bn": 7609.5, "np": 8, "h": [["2025-02-21", 183.0], ["2025-03-29", 217.0], ["2025-04-22", 216.0], ["2025-08-15", 259.0], ["2025-10-11", 265.0], ["2025-11-24", 301.0], ["2026-01-26", 330.0], ["2026-04-01", 356.0]]}, {"a": "(A)00000021329", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 245.0, "pv": 418.0, "pd": 397.1, "g": 173.0, "d": 362, "gdp": 0.478, "bb": 9405.0, "bn": 8934.75, "np": 6, "h": [["2025-04-04", 245.0], ["2025-04-22", 283.0], ["2025-08-15", 307.0], ["2025-11-21", 336.0], ["2026-01-26", 379.0], ["2026-04-01", 418.0]]}, {"a": "(A)00000021297", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 262.0, "pv": 424.0, "pd": 402.8, "g": 162.0, "d": 362, "gdp": 0.448, "bb": 9540.0, "bn": 9063.0, "np": 7, "h": [["2025-04-04", 262.0], ["2025-04-22", 307.0], ["2025-08-15", 333.0], ["2025-10-11", 338.0], ["2025-11-24", 358.0], ["2026-01-26", 391.0], ["2026-04-01", 424.0]]}, {"a": "(A)001050303271", "p": "BRUNO BOCANGEL", "rc": "BB MAR VAQ 27", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 163.0, "pv": 382.0, "pd": 362.9, "g": 219.0, "d": 404, "gdp": 0.542, "bb": 8595.0, "bn": 8165.25, "np": 8, "h": [["2025-02-21", 163.0], ["2025-03-29", 214.0], ["2025-04-22", 218.0], ["2025-08-15", 271.0], ["2025-10-11", 269.0], ["2025-11-24", 324.0], ["2026-01-26", 351.0], ["2026-04-01", 382.0]]}, {"a": "(A)001060600074", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 262.0, "pv": 396.0, "pd": 376.2, "g": 134.0, "d": 286, "gdp": 0.469, "bb": 8910.0, "bn": 8464.5, "np": 5, "h": [["2025-06-19", 262.0], ["2025-08-15", 298.0], ["2025-11-21", 305.0], ["2026-01-26", 362.0], ["2026-04-01", 396.0]]}, {"a": "(B)006800052668", "p": "PROPIO", "rc": "", "rb": "Chipa Rojas (Nov-25)", "loc": "", "est": "FINCA", "sx": "F", "pi": 262.0, "pv": 364.0, "pd": 345.8, "g": 102.0, "d": 141, "gdp": 0.723, "bb": 8190.0, "bn": 7780.5, "np": 3, "h": [["2025-11-11", 262.0], ["2025-12-15", 295.0], ["2026-04-01", 364.0]]}, {"a": "(A)00000021301", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 257.0, "pv": 384.0, "pd": 364.8, "g": 127.0, "d": 362, "gdp": 0.351, "bb": 8640.0, "bn": 8208.0, "np": 7, "h": [["2025-04-04", 257.0], ["2025-04-22", 275.0], ["2025-08-15", 321.0], ["2025-10-11", 320.0], ["2025-11-24", 354.0], ["2026-01-26", 369.0], ["2026-04-01", 384.0]]}, {"a": "(A)000454079342", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 167.5, "pv": 404.0, "pd": 383.8, "g": 236.5, "d": 403, "gdp": 0.587, "bb": 9090.0, "bn": 8635.5, "np": 8, "h": [["2025-02-22", 167.5], ["2025-03-29", 215.0], ["2025-04-22", 238.0], ["2025-08-15", 286.0], ["2025-10-11", 312.0], ["2025-11-24", 342.0], ["2026-01-26", 368.0], ["2026-04-01", 404.0]]}, {"a": "(A)068000070027", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 293.0, "pv": 383.0, "pd": 363.8, "g": 90.0, "d": 229, "gdp": 0.393, "bb": 8617.5, "bn": 8185.5, "np": 5, "h": [["2025-08-15", 293.0], ["2025-10-11", 299.0], ["2025-11-24", 321.0], ["2026-01-26", 352.0], ["2026-04-01", 383.0]]}, {"a": "(A)068000070345", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 280.0, "pv": 370.0, "pd": 351.5, "g": 90.0, "d": 229, "gdp": 0.393, "bb": 8325.0, "bn": 7908.75, "np": 5, "h": [["2025-08-15", 280.0], ["2025-10-11", 301.0], ["2025-11-24", 330.0], ["2026-01-26", 356.0], ["2026-04-01", 370.0]]}, {"a": "(A)001050303239", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 171.0, "pv": 387.0, "pd": 367.6, "g": 216.0, "d": 403, "gdp": 0.536, "bb": 8707.5, "bn": 8271.0, "np": 7, "h": [["2025-02-22", 171.0], ["2025-03-29", 213.0], ["2025-04-22", 230.0], ["2025-08-15", 285.0], ["2025-11-21", 311.0], ["2026-01-26", 367.0], ["2026-04-01", 387.0]]}, {"a": "(A)000446478333", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 278.0, "pv": 433.0, "pd": 411.3, "g": 155.0, "d": 362, "gdp": 0.428, "bb": 9742.5, "bn": 9254.25, "np": 6, "h": [["2025-04-04", 278.0], ["2025-04-22", 297.0], ["2025-08-15", 329.0], ["2025-11-21", 333.0], ["2026-01-26", 388.0], ["2026-04-01", 433.0]]}, {"a": "(A)000415784432", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 186.5, "pv": 358.0, "pd": 340.1, "g": 171.5, "d": 362, "gdp": 0.474, "bb": 8055.0, "bn": 7652.25, "np": 7, "h": [["2025-04-04", 186.5], ["2025-04-22", 228.0], ["2025-08-15", 257.0], ["2025-10-11", 277.0], ["2025-11-24", 313.0], ["2026-01-26", 342.0], ["2026-04-01", 358.0]]}, {"a": "(A)000454079903", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 181.5, "pv": 369.0, "pd": 350.6, "g": 187.5, "d": 404, "gdp": 0.464, "bb": 8302.5, "bn": 7888.5, "np": 7, "h": [["2025-02-21", 181.5], ["2025-04-22", 253.0], ["2025-08-15", 278.0], ["2025-10-11", 288.0], ["2025-11-24", 328.0], ["2026-01-26", 350.0], ["2026-04-01", 369.0]]}, {"a": "(A)001050303306", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 175.0, "pv": 384.0, "pd": 364.8, "g": 209.0, "d": 404, "gdp": 0.517, "bb": 8640.0, "bn": 8208.0, "np": 8, "h": [["2025-02-21", 175.0], ["2025-03-29", 204.0], ["2025-04-22", 221.0], ["2025-08-15", 271.0], ["2025-10-11", 273.0], ["2025-11-24", 326.0], ["2026-01-26", 356.0], ["2026-04-01", 384.0]]}, {"a": "(A)001060600332", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 269.0, "pv": 380.0, "pd": 361.0, "g": 111.0, "d": 286, "gdp": 0.388, "bb": 8550.0, "bn": 8122.5, "np": 6, "h": [["2025-06-19", 269.0], ["2025-08-15", 289.0], ["2025-10-11", 330.0], ["2025-11-24", 326.0], ["2026-01-26", 350.0], ["2026-04-01", 380.0]]}, {"a": "(A)001050302755", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 164.5, "pv": 386.0, "pd": 366.7, "g": 221.5, "d": 403, "gdp": 0.55, "bb": 8685.0, "bn": 8250.75, "np": 8, "h": [["2025-02-22", 164.5], ["2025-03-29", 204.0], ["2025-04-22", 216.0], ["2025-08-15", 266.0], ["2025-10-11", 277.0], ["2025-11-24", 319.0], ["2026-01-26", 352.0], ["2026-04-01", 386.0]]}, {"a": "(A)001050302932", "p": "PROPIO", "rc": "", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 176.5, "pv": 392.0, "pd": 372.4, "g": 215.5, "d": 403, "gdp": 0.535, "bb": 8820.0, "bn": 8379.0, "np": 7, "h": [["2025-02-22", 176.5], ["2025-04-22", 230.0], ["2025-08-15", 275.0], ["2025-10-11", 288.0], ["2025-11-24", 322.0], ["2026-01-26", 359.0], ["2026-04-01", 392.0]]}, {"a": "(A)068000094042", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "", "pi": 362.0, "pv": 397.0, "pd": 377.1, "g": 35.0, "d": 65, "gdp": 0.538, "bb": 8932.5, "bn": 8484.75, "np": 2, "h": [["2026-01-26", 362.0], ["2026-04-01", 397.0]]}, {"a": "(A)001050302843", "p": "BRUNO BOCANGEL", "rc": "BB MAR VAQ 27", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 195.0, "pv": 440.0, "pd": 418.0, "g": 245.0, "d": 404, "gdp": 0.606, "bb": 9900.0, "bn": 9405.0, "np": 7, "h": [["2025-02-21", 195.0], ["2025-03-29", 240.0], ["2025-04-22", 259.0], ["2025-08-15", 324.0], ["2025-11-21", 349.0], ["2026-01-26", 398.0], ["2026-04-01", 440.0]]}, {"a": "(A)001050303284", "p": "BRUNO BOCANGEL", "rc": "BB MAR VAQ 27", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 174.0, "pv": 390.0, "pd": 370.5, "g": 216.0, "d": 404, "gdp": 0.535, "bb": 8775.0, "bn": 8336.25, "np": 7, "h": [["2025-02-21", 174.0], ["2025-03-29", 213.0], ["2025-04-22", 239.0], ["2025-08-15", 284.0], ["2025-11-21", 306.0], ["2026-01-26", 360.0], ["2026-04-01", 390.0]]}, {"a": "(A)001050302860", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 178.0, "pv": 399.0, "pd": 379.0, "g": 221.0, "d": 403, "gdp": 0.548, "bb": 8977.5, "bn": 8527.5, "np": 8, "h": [["2025-02-22", 178.0], ["2025-03-29", 202.0], ["2025-04-22", 228.0], ["2025-08-15", 273.0], ["2025-10-11", 284.0], ["2025-11-24", 319.0], ["2026-01-26", 353.0], ["2026-04-01", 399.0]]}, {"a": "(A)000454062207", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 177.5, "pv": 409.0, "pd": 388.5, "g": 231.5, "d": 404, "gdp": 0.573, "bb": 9202.5, "bn": 8741.25, "np": 7, "h": [["2025-02-21", 177.5], ["2025-03-29", 213.0], ["2025-04-22", 237.0], ["2025-08-15", 279.0], ["2025-11-21", 316.0], ["2026-01-26", 366.0], ["2026-04-01", 409.0]]}, {"a": "(A)001060600497", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 249.0, "pv": 371.0, "pd": 352.4, "g": 122.0, "d": 229, "gdp": 0.533, "bb": 8347.5, "bn": 7929.0, "np": 5, "h": [["2025-08-15", 249.0], ["2025-10-11", 283.0], ["2025-11-24", 314.0], ["2026-01-26", 353.0], ["2026-04-01", 371.0]]}, {"a": "(A)068000070351", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 321.0, "pv": 393.0, "pd": 373.3, "g": 72.0, "d": 229, "gdp": 0.314, "bb": 8842.5, "bn": 8399.25, "np": 4, "h": [["2025-08-15", 321.0], ["2025-11-21", 334.0], ["2026-01-26", 347.0], ["2026-04-01", 393.0]]}, {"a": "(A)001060600047", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 261.0, "pv": 407.0, "pd": 386.6, "g": 146.0, "d": 286, "gdp": 0.51, "bb": 9157.5, "bn": 8698.5, "np": 5, "h": [["2025-06-19", 261.0], ["2025-08-15", 295.0], ["2025-11-21", 319.0], ["2026-01-26", 368.0], ["2026-04-01", 407.0]]}, {"a": "(A)001050302894", "p": "BRUNO BOCANGEL", "rc": "BB MAR VAQ 27", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 183.5, "pv": 416.0, "pd": 395.2, "g": 232.5, "d": 404, "gdp": 0.575, "bb": 9360.0, "bn": 8892.0, "np": 7, "h": [["2025-02-21", 183.5], ["2025-03-29", 221.0], ["2025-04-22", 253.0], ["2025-08-15", 292.0], ["2025-11-21", 334.0], ["2026-01-26", 385.0], ["2026-04-01", 416.0]]}, {"a": "(A)000448000075", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 252.0, "pv": 420.0, "pd": 399.0, "g": 168.0, "d": 362, "gdp": 0.464, "bb": 9450.0, "bn": 8977.5, "np": 6, "h": [["2025-04-04", 252.0], ["2025-04-22", 286.0], ["2025-08-15", 310.0], ["2025-11-21", 322.0], ["2026-01-26", 375.0], ["2026-04-01", 420.0]]}, {"a": "(A)001050303236", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 183.5, "pv": 390.0, "pd": 370.5, "g": 206.5, "d": 403, "gdp": 0.512, "bb": 8775.0, "bn": 8336.25, "np": 7, "h": [["2025-02-22", 183.5], ["2025-03-29", 227.0], ["2025-04-22", 245.0], ["2025-08-15", 285.0], ["2025-11-21", 312.0], ["2026-01-26", 338.0], ["2026-04-01", 390.0]]}, {"a": "(A)068000070100", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 268.0, "pv": 388.0, "pd": 368.6, "g": 120.0, "d": 229, "gdp": 0.524, "bb": 8730.0, "bn": 8293.5, "np": 5, "h": [["2025-08-15", 268.0], ["2025-10-11", 290.0], ["2025-11-24", 318.0], ["2026-01-26", 352.0], ["2026-04-01", 388.0]]}, {"a": "(A)068000093227", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 316.0, "pv": 396.0, "pd": 376.2, "g": 80.0, "d": 131, "gdp": 0.611, "bb": 8910.0, "bn": 8464.5, "np": 3, "h": [["2025-11-21", 316.0], ["2026-01-26", 362.0], ["2026-04-01", 396.0]]}, {"a": "(A)000440183462", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 245.0, "pv": 439.0, "pd": 417.0, "g": 194.0, "d": 362, "gdp": 0.536, "bb": 9877.5, "bn": 9382.5, "np": 6, "h": [["2025-04-04", 245.0], ["2025-04-22", 273.0], ["2025-08-15", 317.0], ["2025-11-21", 342.0], ["2026-01-26", 396.0], ["2026-04-01", 439.0]]}, {"a": "(A)000440182353", "p": "PROPIO", "rc": "", "rb": "04.04.25 RJCESPEDES VAQ", "loc": "96 VAQ CESPEDES 4112 BS", "est": "FINCA", "sx": "F", "pi": 234.0, "pv": 350.0, "pd": 332.5, "g": 116.0, "d": 362, "gdp": 0.32, "bb": 7875.0, "bn": 7481.25, "np": 6, "h": [["2025-04-04", 234.0], ["2025-04-22", 262.0], ["2025-08-15", 287.0], ["2025-11-21", 303.0], ["2026-01-26", 334.0], ["2026-04-01", 350.0]]}, {"a": "(A)001050303114", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 172.0, "pv": 404.0, "pd": 383.8, "g": 232.0, "d": 403, "gdp": 0.576, "bb": 9090.0, "bn": 8635.5, "np": 8, "h": [["2025-02-22", 172.0], ["2025-03-29", 213.0], ["2025-04-22", 217.0], ["2025-08-15", 278.0], ["2025-10-11", 277.0], ["2025-11-24", 326.0], ["2026-01-26", 363.0], ["2026-04-01", 404.0]]}, {"a": "(A)001050302826", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 164.0, "pv": 396.0, "pd": 376.2, "g": 232.0, "d": 404, "gdp": 0.574, "bb": 8910.0, "bn": 8464.5, "np": 7, "h": [["2025-02-21", 164.0], ["2025-03-29", 202.0], ["2025-04-22", 232.0], ["2025-08-15", 283.0], ["2025-11-21", 315.0], ["2026-01-26", 362.0], ["2026-04-01", 396.0]]}, {"a": "(A)001060600077", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 234.0, "pv": 378.0, "pd": 359.1, "g": 144.0, "d": 286, "gdp": 0.503, "bb": 8505.0, "bn": 8079.75, "np": 5, "h": [["2025-06-19", 234.0], ["2025-08-15", 279.0], ["2025-11-21", 305.0], ["2026-01-26", 347.0], ["2026-04-01", 378.0]]}, {"a": "(A)068000070099", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 335.0, "pv": 461.0, "pd": 437.9, "g": 126.0, "d": 229, "gdp": 0.55, "bb": 10372.5, "bn": 9852.75, "np": 5, "h": [["2025-08-15", 335.0], ["2025-10-11", 348.0], ["2025-11-24", 373.0], ["2026-01-26", 419.0], ["2026-04-01", 461.0]]}, {"a": "(A)068000076581", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "", "pi": 299.0, "pv": 356.0, "pd": 338.2, "g": 57.0, "d": 128, "gdp": 0.445, "bb": 8010.0, "bn": 7609.5, "np": 3, "h": [["2025-11-24", 299.0], ["2026-01-26", 338.0], ["2026-04-01", 356.0]]}, {"a": "(A)001050302902", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 175.0, "pv": 435.0, "pd": 413.2, "g": 260.0, "d": 404, "gdp": 0.644, "bb": 9787.5, "bn": 9297.0, "np": 8, "h": [["2025-02-21", 175.0], ["2025-03-29", 220.0], ["2025-04-22", 237.0], ["2025-08-15", 298.0], ["2025-10-11", 313.0], ["2025-11-24", 362.0], ["2026-01-26", 392.0], ["2026-04-01", 435.0]]}, {"a": "(A)068000093257", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 328.0, "pv": 416.0, "pd": 395.2, "g": 88.0, "d": 131, "gdp": 0.672, "bb": 9360.0, "bn": 8892.0, "np": 3, "h": [["2025-11-21", 328.0], ["2026-01-26", 396.0], ["2026-04-01", 416.0]]}, {"a": "(A)001050303531", "p": "BRUNO BOCANGEL", "rc": "BB MAR VAQ 27", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 177.5, "pv": 399.0, "pd": 379.0, "g": 221.5, "d": 404, "gdp": 0.548, "bb": 8977.5, "bn": 8527.5, "np": 7, "h": [["2025-02-21", 177.5], ["2025-03-29", 221.0], ["2025-04-22", 245.0], ["2025-08-15", 287.0], ["2025-11-21", 301.0], ["2026-01-26", 363.0], ["2026-04-01", 399.0]]}, {"a": "(A)001050302800", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 188.5, "pv": 385.0, "pd": 365.8, "g": 196.5, "d": 404, "gdp": 0.486, "bb": 8662.5, "bn": 8230.5, "np": 8, "h": [["2025-02-21", 188.5], ["2025-03-29", 223.0], ["2025-04-22", 249.0], ["2025-08-15", 276.0], ["2025-10-11", 277.0], ["2025-11-24", 335.0], ["2026-01-26", 357.0], ["2026-04-01", 385.0]]}, {"a": "(A)001050302814", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 201.0, "pv": 413.0, "pd": 392.3, "g": 212.0, "d": 403, "gdp": 0.526, "bb": 9292.5, "bn": 8826.75, "np": 8, "h": [["2025-02-22", 201.0], ["2025-03-29", 234.0], ["2025-04-22", 253.0], ["2025-08-15", 302.0], ["2025-10-11", 302.0], ["2025-11-24", 361.0], ["2026-01-26", 378.0], ["2026-04-01", 413.0]]}, {"a": "(A)001050303123", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 164.5, "pv": 364.0, "pd": 345.8, "g": 199.5, "d": 404, "gdp": 0.494, "bb": 8190.0, "bn": 7780.5, "np": 8, "h": [["2025-02-21", 164.5], ["2025-03-29", 199.5], ["2025-04-22", 223.0], ["2025-08-15", 265.0], ["2025-10-11", 262.0], ["2025-11-24", 288.0], ["2026-01-26", 329.0], ["2026-04-01", 364.0]]}, {"a": "(A)001060600104", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 245.0, "pv": 436.0, "pd": 414.2, "g": 191.0, "d": 286, "gdp": 0.668, "bb": 9810.0, "bn": 9319.5, "np": 5, "h": [["2025-06-19", 245.0], ["2025-08-15", 295.0], ["2025-11-21", 324.0], ["2026-01-26", 381.0], ["2026-04-01", 436.0]]}, {"a": "(A)001050302661", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 172.0, "pv": 363.0, "pd": 344.8, "g": 191.0, "d": 403, "gdp": 0.474, "bb": 8167.5, "bn": 7758.0, "np": 8, "h": [["2025-02-22", 172.0], ["2025-03-29", 208.0], ["2025-04-22", 227.0], ["2025-08-15", 274.0], ["2025-10-11", 269.0], ["2025-11-24", 306.0], ["2026-01-26", 331.0], ["2026-04-01", 363.0]]}, {"a": "(A)001050303610", "p": "MOIRA BOCANGEL", "rc": "MB MAR VAQ 81", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 168.0, "pv": 386.0, "pd": 366.7, "g": 218.0, "d": 404, "gdp": 0.54, "bb": 8685.0, "bn": 8250.75, "np": 8, "h": [["2025-02-21", 168.0], ["2025-03-29", 205.0], ["2025-04-22", 212.0], ["2025-08-15", 269.0], ["2025-10-11", 261.0], ["2025-11-24", 324.0], ["2026-01-26", 358.0], ["2026-04-01", 386.0]]}, {"a": "(A)001050303249", "p": "BRUNO BOCANGEL", "rc": "BB MAR VAQ 27", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 186.5, "pv": 365.0, "pd": 346.8, "g": 178.5, "d": 404, "gdp": 0.442, "bb": 8212.5, "bn": 7803.0, "np": 8, "h": [["2025-02-21", 186.5], ["2025-03-29", 227.0], ["2025-04-22", 241.0], ["2025-08-15", 282.0], ["2025-10-11", 281.0], ["2025-11-24", 317.0], ["2026-01-26", 347.0], ["2026-04-01", 365.0]]}, {"a": "(A)001050303534", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 149.0, "pv": 433.0, "pd": 411.3, "g": 284.0, "d": 403, "gdp": 0.705, "bb": 9742.5, "bn": 9254.25, "np": 7, "h": [["2025-02-22", 149.0], ["2025-03-29", 215.0], ["2025-04-22", 232.0], ["2025-08-15", 293.0], ["2025-11-21", 334.0], ["2026-01-26", 392.0], ["2026-04-01", 433.0]]}, {"a": "(A)001060600100", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 266.0, "pv": 427.0, "pd": 405.6, "g": 161.0, "d": 286, "gdp": 0.563, "bb": 9607.5, "bn": 9126.0, "np": 5, "h": [["2025-06-19", 266.0], ["2025-08-15", 291.0], ["2025-11-21", 326.0], ["2026-01-26", 377.0], ["2026-04-01", 427.0]]}, {"a": "(A)001060600037", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 272.0, "pv": 414.0, "pd": 393.3, "g": 142.0, "d": 286, "gdp": 0.497, "bb": 9315.0, "bn": 8849.25, "np": 5, "h": [["2025-06-19", 272.0], ["2025-08-15", 299.0], ["2025-11-21", 319.0], ["2026-01-26", 375.0], ["2026-04-01", 414.0]]}, {"a": "(A)001060600085", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 281.0, "pv": 406.0, "pd": 385.7, "g": 125.0, "d": 286, "gdp": 0.437, "bb": 9135.0, "bn": 8678.25, "np": 6, "h": [["2025-06-19", 281.0], ["2025-08-15", 329.0], ["2025-10-11", 337.0], ["2025-11-24", 362.0], ["2026-01-26", 394.0], ["2026-04-01", 406.0]]}, {"a": "(A)001060600097", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 263.0, "pv": 399.0, "pd": 379.0, "g": 136.0, "d": 286, "gdp": 0.476, "bb": 8977.5, "bn": 8527.5, "np": 5, "h": [["2025-06-19", 263.0], ["2025-08-15", 302.0], ["2025-11-21", 325.0], ["2026-01-26", 372.0], ["2026-04-01", 399.0]]}, {"a": "(A)001060600086", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 241.0, "pv": 365.0, "pd": 346.8, "g": 124.0, "d": 286, "gdp": 0.434, "bb": 8212.5, "bn": 7803.0, "np": 6, "h": [["2025-06-19", 241.0], ["2025-08-15", 275.0], ["2025-10-11", 284.0], ["2025-11-24", 305.0], ["2026-01-26", 345.0], ["2026-04-01", 365.0]]}, {"a": "(A)068000070354", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 265.0, "pv": 361.0, "pd": 342.9, "g": 96.0, "d": 229, "gdp": 0.419, "bb": 8122.5, "bn": 7715.25, "np": 5, "h": [["2025-08-15", 265.0], ["2025-10-11", 274.0], ["2025-11-24", 309.0], ["2026-01-26", 342.0], ["2026-04-01", 361.0]]}, {"a": "(A)001050303108", "p": "DIEGO BOCANGEL", "rc": "DB MAR VAQ 28", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 157.0, "pv": 405.0, "pd": 384.8, "g": 248.0, "d": 404, "gdp": 0.614, "bb": 9112.5, "bn": 8658.0, "np": 8, "h": [["2025-02-21", 157.0], ["2025-03-29", 196.5], ["2025-04-22", 217.0], ["2025-08-15", 269.0], ["2025-10-11", 302.0], ["2025-11-24", 322.0], ["2026-01-26", 369.0], ["2026-04-01", 405.0]]}, {"a": "(A)001060600357", "p": "PROPIO", "rc": "", "rb": "19.06.25 NOGALES VAQUILLAS", "loc": "97 VAQ NOGALES 5503 BS", "est": "FINCA", "sx": "F", "pi": 246.0, "pv": 384.0, "pd": 364.8, "g": 138.0, "d": 286, "gdp": 0.483, "bb": 8640.0, "bn": 8208.0, "np": 5, "h": [["2025-06-19", 246.0], ["2025-08-15", 282.0], ["2025-11-21", 302.0], ["2026-01-26", 345.0], ["2026-04-01", 384.0]]}, {"a": "(A)068000071863", "p": "PROPIO", "rc": "", "rb": "Sin registro", "loc": "", "est": "FINCA", "sx": "F", "pi": 285.0, "pv": 403.0, "pd": 382.8, "g": 118.0, "d": 229, "gdp": 0.515, "bb": 9067.5, "bn": 8613.0, "np": 5, "h": [["2025-08-15", 285.0], ["2025-10-11", 298.0], ["2025-11-24", 332.0], ["2026-01-26", 362.0], ["2026-04-01", 403.0]]}, {"a": "(A)001050303119", "p": "MOIRA EGUEZ", "rc": "MA MAR VAQ 128", "rb": "Abelardo SJ (Mar-25)", "loc": "327 VAQ SJ ABEL FEB 2982 BS", "est": "FINCA", "sx": "F", "pi": 154.5, "pv": 366.0, "pd": 347.7, "g": 211.5, "d": 403, "gdp": 0.525, "bb": 8235.0, "bn": 7823.25, "np": 8, "h": [["2025-02-22", 154.5], ["2025-03-29", 195.0], ["2025-04-22", 208.0], ["2025-08-15", 264.0], ["2025-10-11", 269.0], ["2025-11-24", 308.0], ["2026-01-26", 338.0], ["2026-04-01", 366.0]]}];
+
+const PARTS = [
+  { id:'MOIRA EGUEZ', short:'M. Eguez', ini:'ME', col:'#00d2a0', dim:'rgba(0,210,160,.12)', cc:46, sc:15, tot:61, bruto:18220, neto:17309, origen:'61 Marzo C' },
+  { id:'MOIRA BOCANGEL', short:'M. Bocangel', ini:'MB', col:'#5f9eff', dim:'rgba(95,158,255,.12)', cc:26, sc:15, tot:41, bruto:10333, neto:9816.35, origen:'37 Marzo C + 4 Jun NOG' },
+  { id:'BRUNO BOCANGEL', short:'B. Bocangel', ini:'BB', col:'#ffb142', dim:'rgba(255,177,66,.12)', cc:9, sc:16, tot:25, bruto:3588, neto:3408.6, origen:'13 Marzo C + 12 Jun NOG' },
+  { id:'DIEGO BOCANGEL', short:'D. Bocangel', ini:'DB', col:'#a29bfe', dim:'rgba(162,155,254,.12)', cc:13, sc:5, tot:18, bruto:5149, neto:4891.55, origen:'16 Marzo C + 2 Jun NOG' },
+  { id:'FABIO BOCANGEL', short:'F. Bocangel', ini:'FB', col:'#00cec9', dim:'rgba(0,206,201,.12)', cc:2, sc:0, tot:2, bruto:824, neto:782.8, origen:'2 Marzo C' },
+];
+const PROP = { cc:104, sc:46, tot:150 };
+
+const ORIGENES = {
+  'Abelardo SJ (Mar-25)': { col:'#00d2a0', precio: 2982 },
+  'Luis Añez SJ (Sep-25)': { col:'#5f9eff', precio: 4721 },
+  'Chipa Rojas (Nov-25)': { col:'#fd79a8', precio: null },
+  'Sin registro': { col:'#576574', precio: null },
+};
+
+// Chart config
+const TK = {color:'#576574',font:{family:'Inter',size:9}};
+const TKM = {color:'#576574',font:{family:'JetBrains Mono',size:9}};
+const GR = {color:'rgba(28,43,57,.5)'};
+const TT = {backgroundColor:'#111a22',titleColor:'#f4f7fa',bodyColor:'#c8d6e5',borderColor:'#27384a',borderWidth:1,padding:10,cornerRadius:8,titleFont:{family:'Inter',weight:600,size:12},bodyFont:{family:'JetBrains Mono',size:11}};
+const LG = {labels:{color:'#8395a7',font:{family:'Inter',size:10},boxWidth:10,padding:10,usePointStyle:true}};
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  renderKPIs();
+  renderPartCards();
+  renderOrigenCharts();
+  renderCompCharts();
+  renderEvolution();
+  renderTable();
+});
+
+// ════════════════════════════════════════
+// KPIs
+// ════════════════════════════════════════
+function renderKPIs() {
+  const partAnimals = D.filter(a => a.p !== 'PROPIO');
+  const propAnimals = D.filter(a => a.p === 'PROPIO');
+  const allGDP = D.filter(a => a.gdp > 0);
+  const partGDP = partAnimals.filter(a => a.gdp > 0);
+  const avgGDP = allGDP.reduce((s,a)=>s+a.gdp,0) / allGDP.length;
+  const partAvgGDP = partGDP.reduce((s,a)=>s+a.gdp,0) / partGDP.length;
+
+  const kpis = [
+    { l:'Total animales', v:'297', s:'200 con chip · 97 sin chip', c:'var(--t0)', bc:'var(--green)' },
+    { l:'Total a pagar', v:'2.553.214', s:'Bs · Faena + Confinamiento', c:'var(--amber)', bc:'var(--amber)' },
+    { l:'Partidarios', v:'147', s:'96 con chip · 51 sin chip · 5 familias', c:'var(--green)', bc:'var(--green)' },
+    { l:'Propios', v:'150', s:'104 con chip · 46 sin chip', c:'var(--blue)', bc:'var(--blue)' },
+    { l:'GDP gral (chip)', v:avgGDP.toFixed(3), s:'kg/cab/día · 200 animales', c:'var(--cyan)', bc:'var(--cyan)' },
+    { l:'GDP partidarios', v:partAvgGDP.toFixed(3), s:'kg/cab/día · 96 animales', c:'var(--green)', bc:'var(--green)' },
+  ];
+
+  document.getElementById('kpi-top').innerHTML = kpis.map(k => `
+    <div class="k" style="--bc:${k.bc}"><div style="position:absolute;top:0;left:0;right:0;height:2px;background:${k.bc};border-radius:var(--r) var(--r) 0 0;opacity:.7"></div>
+      <div class="k-lbl">${k.l}</div>
+      <div class="k-val" style="color:${k.c}">${k.v}</div>
+      <div class="k-sub">${k.s}</div>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════
+// PARTIDARIO CARDS
+// ════════════════════════════════════════
+function renderPartCards() {
+  const ct = document.getElementById('part-cards');
+  let html = '';
+
+  PARTS.forEach(p => {
+    const an = D.filter(a => a.p === p.id);
+    const gd = an.filter(a => a.gdp > 0);
+    const avgGDP = gd.length ? gd.reduce((s,a)=>s+a.gdp,0)/gd.length : 0;
+    const avgGain = an.length ? an.reduce((s,a)=>s+a.g,0)/an.length : 0;
+    const avgDias = an.filter(a=>a.d>0).length ? an.filter(a=>a.d>0).reduce((s,a)=>s+a.d,0)/an.filter(a=>a.d>0).length : 0;
+    const pct = Math.round(p.cc / p.tot * 100);
+
+    // Origins breakdown (from chip animals only)
+    const origs = {};
+    an.forEach(a => { origs[a.rb] = (origs[a.rb]||0) + 1; });
+    const origHTML = Object.entries(origs).sort((a,b) => b[1]-a[1])
+      .map(([o,n]) => `<div class="pc-origen-item"><span>${o}</span><span>${n} cab</span></div>`).join('');
+
+    html += `
+    <div class="pc">
+      <div class="pc-head">
+        <div class="pc-name"><span class="ini" style="background:${p.dim};color:${p.col}">${p.ini}</span>${p.id}</div>
+        <div class="pc-total" style="color:${p.col}">${p.tot} cab</div>
+      </div>
+      <div class="pc-body">
+        <div class="pc-chip-nums">
+          <span style="color:var(--green)">● ${p.cc} con chip</span>
+          <span style="color:${p.sc>0?'var(--red)':'var(--t3)'}">● ${p.sc} sin chip</span>
+        </div>
+        <div class="pc-chip-bar">
+          <div class="con" style="width:${pct}%;background:${p.col}"></div>
+          ${p.sc > 0 ? `<div class="sin" style="width:${100-pct}%"></div>` : ''}
+        </div>
+        <div class="pc-rows" style="margin-top:.75rem">
+          <div class="pc-row"><span class="pc-row-l">Peso prom. venta</span><span class="pc-row-v">${an.length ? (an.reduce((s,a)=>s+a.pv,0)/an.length).toFixed(1) : '-'} kg</span></div>
+          <div class="pc-row"><span class="pc-row-l">GDP promedio</span><span class="pc-row-v" style="color:${gdpC(avgGDP)}">${avgGDP.toFixed(3)} kg/d</span></div>
+          <div class="pc-row"><span class="pc-row-l">Ganancia promedio</span><span class="pc-row-v">${avgGain.toFixed(1)} kg</span></div>
+          <div class="pc-row"><span class="pc-row-l">Días en campo</span><span class="pc-row-v">${Math.round(avgDias)} d</span></div>
+          <div class="pc-row"><span class="pc-row-l">Ingreso bruto total</span><span class="pc-row-v">${num(p.bruto)} Bs</span></div>
+          <div class="pc-row"><span class="pc-row-l">Ingreso neto total</span><span class="pc-row-v" style="color:var(--amber)">${num(p.neto)} Bs</span></div>
+        </div>
+        <div class="pc-origen">
+          <div class="pc-origen-title">Origen de animales (con chip)</div>
+          ${origHTML}
+        </div>
+      </div>
+    </div>`;
+  });
+
+  // PROPIOS card
+  const prAn = D.filter(a => a.p === 'PROPIO');
+  const prGd = prAn.filter(a => a.gdp > 0);
+  const prGDP = prGd.length ? prGd.reduce((s,a)=>s+a.gdp,0)/prGd.length : 0;
+  const prGain = prAn.reduce((s,a)=>s+a.g,0)/prAn.length;
+  const prDias = prAn.filter(a=>a.d>0).reduce((s,a)=>s+a.d,0)/prAn.filter(a=>a.d>0).length;
+  const prBruto = prAn.reduce((s,a)=>s+a.bb,0);
+  const prNeto = prAn.reduce((s,a)=>s+a.bn,0);
+  const prPct = Math.round(PROP.cc/PROP.tot*100);
+
+  html += `
+  <div class="pc" style="border-color:var(--b2)">
+    <div class="pc-head">
+      <div class="pc-name"><span class="ini" style="background:var(--c-pr-d);color:var(--t2)">PR</span>PROPIOS</div>
+      <div class="pc-total" style="color:var(--t2)">${PROP.tot} cab</div>
+    </div>
+    <div class="pc-body">
+      <div class="pc-chip-nums">
+        <span style="color:var(--green)">● ${PROP.cc} con chip</span>
+        <span style="color:var(--red)">● ${PROP.sc} sin chip</span>
+      </div>
+      <div class="pc-chip-bar">
+        <div class="con" style="width:${prPct}%;background:var(--t3)"></div>
+        <div class="sin" style="width:${100-prPct}%"></div>
+      </div>
+      <div class="pc-rows" style="margin-top:.75rem">
+        <div class="pc-row"><span class="pc-row-l">Peso prom. venta</span><span class="pc-row-v">${(prAn.reduce((s,a)=>s+a.pv,0)/prAn.length).toFixed(1)} kg</span></div>
+        <div class="pc-row"><span class="pc-row-l">GDP promedio</span><span class="pc-row-v" style="color:${gdpC(prGDP)}">${prGDP.toFixed(3)} kg/d</span></div>
+        <div class="pc-row"><span class="pc-row-l">Ganancia promedio</span><span class="pc-row-v">${prGain.toFixed(1)} kg</span></div>
+        <div class="pc-row"><span class="pc-row-l">Días en campo</span><span class="pc-row-v">${Math.round(prDias)} d</span></div>
+        <div class="pc-row"><span class="pc-row-l">Ingreso bruto (chip)</span><span class="pc-row-v">${num(prBruto)} Bs</span></div>
+        <div class="pc-row"><span class="pc-row-l">Ingreso neto (chip)</span><span class="pc-row-v" style="color:var(--amber)">${num(prNeto)} Bs</span></div>
+      </div>
+    </div>
+  </div>`;
+
+  ct.innerHTML = html;
+}
+
+// ════════════════════════════════════════
+// ORIGEN CHARTS
+// ════════════════════════════════════════
+function renderOrigenCharts() {
+  // Only partidarios
+  const partAn = D.filter(a => a.p !== 'PROPIO');
+
+  // Group by origin
+  const origMap = {};
+  partAn.forEach(a => {
+    if (!origMap[a.rb]) origMap[a.rb] = { n:0, gdpS:0, gdpN:0, pesoS:0 };
+    origMap[a.rb].n++;
+    origMap[a.rb].pesoS += a.pv;
+    if (a.gdp > 0) { origMap[a.rb].gdpS += a.gdp; origMap[a.rb].gdpN++; }
+  });
+
+  const origLabels = Object.keys(origMap).sort((a,b) => origMap[b].n - origMap[a].n);
+  const origCols = origLabels.map(o => (ORIGENES[o]||{}).col || '#576574');
+
+  // Bar: cabezas
+  new Chart(document.getElementById('ch-orig-bar'), {
+    type: 'bar',
+    data: { labels: origLabels, datasets: [{ label:'Cabezas', data: origLabels.map(o => origMap[o].n), backgroundColor: origCols.map(c => c + '88'), borderColor: origCols, borderWidth: 1.5, borderRadius: 6 }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false},tooltip:TT}, scales:{x:{ticks:TK,grid:{display:false}},y:{ticks:TKM,grid:GR}} }
+  });
+
+  // Bar: GDP
+  new Chart(document.getElementById('ch-orig-gdp'), {
+    type: 'bar',
+    data: { labels: origLabels, datasets: [{ label:'GDP', data: origLabels.map(o => origMap[o].gdpN > 0 ? +(origMap[o].gdpS/origMap[o].gdpN).toFixed(3) : 0), backgroundColor: origCols.map(c => c + '88'), borderColor: origCols, borderWidth: 1.5, borderRadius: 6 }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false},tooltip:TT}, scales:{x:{ticks:TK,grid:{display:false}},y:{ticks:TKM,grid:GR}} }
+  });
+
+  // Stacked: origin per partidario
+  const origNames = Object.keys(ORIGENES);
+  const datasets = origNames.map(o => ({
+    label: o,
+    data: PARTS.map(p => D.filter(a => a.p === p.id && a.rb === o).length),
+    backgroundColor: (ORIGENES[o]||{}).col + '88' || '#57657488',
+    borderColor: (ORIGENES[o]||{}).col || '#576574',
+    borderWidth: 1, borderRadius: 4
+  })).filter(ds => ds.data.some(v => v > 0));
+
+  new Chart(document.getElementById('ch-orig-stacked'), {
+    type: 'bar',
+    data: { labels: PARTS.map(p => p.short), datasets },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:LG,tooltip:TT}, scales:{x:{stacked:true,ticks:TK,grid:{display:false}},y:{stacked:true,ticks:TKM,grid:GR}} }
+  });
+}
+
+// ════════════════════════════════════════
+// COMPARATIVO CHARTS
+// ════════════════════════════════════════
+function renderCompCharts() {
+  const labels = [...PARTS.map(p => p.short), 'Propios'];
+  const cols = [...PARTS.map(p => p.col), '#576574'];
+  const dims = [...PARTS.map(p => p.dim), 'rgba(87,101,116,.12)'];
+
+  // Chip bar
+  new Chart(document.getElementById('ch-chip'), {
+    type: 'bar',
+    data: { labels, datasets: [
+      { label:'Con chip', data:[...PARTS.map(p=>p.cc),PROP.cc], backgroundColor:'rgba(0,210,160,.55)', borderColor:'#00d2a0', borderWidth:1, borderRadius:4 },
+      { label:'Sin chip', data:[...PARTS.map(p=>p.sc),PROP.sc], backgroundColor:'rgba(255,107,107,.4)', borderColor:'#ff6b6b', borderWidth:1, borderRadius:4 }
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:LG,tooltip:TT},scales:{x:{stacked:true,ticks:TK,grid:{display:false}},y:{stacked:true,ticks:TKM,grid:GR}}}
+  });
+
+  // Donut
+  new Chart(document.getElementById('ch-dist'), {
+    type: 'doughnut',
+    data: { labels: [...PARTS.map(p=>p.short),'Propios'], datasets:[{data:[...PARTS.map(p=>p.tot),PROP.tot],backgroundColor:cols,borderWidth:0,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:LG,tooltip:TT}}
+  });
+
+  // GDP
+  const gdpVals = PARTS.map(p => { const g=D.filter(a=>a.p===p.id&&a.gdp>0); return g.length ? +(g.reduce((s,a)=>s+a.gdp,0)/g.length).toFixed(3) : 0; });
+  const propGDP = D.filter(a=>a.p==='PROPIO'&&a.gdp>0);
+  gdpVals.push(propGDP.length ? +(propGDP.reduce((s,a)=>s+a.gdp,0)/propGDP.length).toFixed(3) : 0);
+
+  new Chart(document.getElementById('ch-gdp'), {
+    type: 'bar',
+    data: { labels, datasets:[{data:gdpVals,backgroundColor:cols.map(c=>c+'77'),borderColor:cols,borderWidth:1.5,borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TT},scales:{x:{ticks:TK,grid:{display:false}},y:{ticks:TKM,grid:GR,suggestedMin:0.3}}}
+  });
+
+  // Ingreso
+  const bsVals = [...PARTS.map(p=>p.neto), D.filter(a=>a.p==='PROPIO').reduce((s,a)=>s+a.bn,0)];
+  new Chart(document.getElementById('ch-bs'), {
+    type: 'bar',
+    data: { labels, datasets:[{data:bsVals.map(v=>Math.round(v)),backgroundColor:cols.map(c=>c+'77'),borderColor:cols,borderWidth:1.5,borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TT},scales:{x:{ticks:TK,grid:{display:false}},y:{ticks:{...TKM,callback:v=>v>=1000?(v/1000).toFixed(0)+'k':v},grid:GR}}}
+  });
+}
+
+// ════════════════════════════════════════
+// EVOLUTION
+// ════════════════════════════════════════
+function renderEvolution() {
+  // Get all weighing dates across all animals, grouped by month
+  const partMonths = {}, propMonths = {};
+  D.forEach(a => {
+    const target = a.p !== 'PROPIO' ? partMonths : propMonths;
+    a.h.forEach(([f, w]) => {
+      const k = f.substring(0,7);
+      if (!target[k]) target[k] = { sum:0, n:0 };
+      target[k].sum += w; target[k].n++;
+    });
+  });
+  const allMonths = [...new Set([...Object.keys(partMonths), ...Object.keys(propMonths)])].sort();
+
+  new Chart(document.getElementById('ch-evol'), {
+    type: 'line',
+    data: { labels: allMonths, datasets: [
+      { label:'Partidarios', data:allMonths.map(m => partMonths[m] ? +(partMonths[m].sum/partMonths[m].n).toFixed(1) : null), borderColor:'#00d2a0', backgroundColor:'rgba(0,210,160,.08)', fill:true, tension:.35, pointRadius:4, pointBackgroundColor:'#00d2a0', spanGaps:true },
+      { label:'Propios', data:allMonths.map(m => propMonths[m] ? +(propMonths[m].sum/propMonths[m].n).toFixed(1) : null), borderColor:'#576574', backgroundColor:'rgba(87,101,116,.06)', fill:true, tension:.35, pointRadius:4, pointBackgroundColor:'#576574', borderDash:[5,3], spanGaps:true },
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:LG,tooltip:TT},scales:{x:{ticks:TK,grid:{display:false}},y:{ticks:TKM,grid:GR,title:{display:true,text:'Peso promedio (kg)',color:'#576574',font:{size:10}}}}}
+  });
+}
+
+// ════════════════════════════════════════
+// TABLE
+// ════════════════════════════════════════
+function renderTable() {
+  const sorted = [...D].sort((a,b) => b.gdp - a.gdp);
+  document.getElementById('tbl-cnt').textContent = sorted.length + ' animales';
+  const tbody = document.getElementById('tbl-body');
+
+  tbody.innerHTML = sorted.map(a => {
+    const pt = PARTS.find(p => p.id === a.p);
+    const col = pt ? pt.col : '#576574';
+    const dim = pt ? pt.dim : 'rgba(87,101,116,.12)';
+    const label = pt ? pt.ini : 'PR';
+    return `<tr>
+      <td style="font-family:'JetBrains Mono';font-size:.65rem;color:var(--t2)">${a.a.slice(-8)}</td>
+      <td><span class="badge" style="background:${dim};color:${col}"><span class="dot" style="background:${col}"></span>${label}</span></td>
+      <td style="font-size:.7rem;color:var(--t2)">${a.rb || '-'}</td>
+      <td>${a.sx || '-'}</td>
+      <td class="n">${a.pi}</td>
+      <td class="n" style="font-weight:600">${a.pv}</td>
+      <td class="n">${a.pd}</td>
+      <td class="n" style="color:${a.g>0?'var(--green)':'var(--red)'}">${a.g>0?'+':''}${a.g}</td>
+      <td class="n">${a.d}</td>
+      <td class="n" style="font-weight:700;color:${gdpC(a.gdp)}">${a.gdp.toFixed(3)}</td>
+      <td class="n" style="color:var(--amber)">${num(a.bn)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════
+function num(v) { return Math.round(v).toLocaleString('es-BO'); }
+function gdpC(g) { return g >= .5 ? 'var(--green)' : g >= .35 ? 'var(--amber)' : 'var(--red)'; }
+</script>
+</body>
+</html>
